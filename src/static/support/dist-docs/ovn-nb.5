@@ -1,6 +1,6 @@
 '\" p
 .\" -*- nroff -*-
-.TH "ovn-nb" 5 " DB Schema 7.19.0" "Open vSwitch 26.09.90" "Open vSwitch Manual"
+.TH "ovn-nb" 5 " DB Schema 7.20.0" "Open vSwitch 26.09.90" "Open vSwitch Manual"
 .fp 5 L CR              \\" Make fixed-width font available as \\fL.
 .de TQ
 .  br
@@ -2225,7 +2225,7 @@ A distributed router without a DGP load balances requests on the chassis where t
 .PP
 .PP
 .PP
-OVN supports health checks for load balancer endpoints\[char46] When health checks are enabled, the load balancer uses only healthy endpoints\[char46]
+OVN supports health checks for load balancer endpoints\[char46] When health checks are enabled, the load balancer uses only healthy endpoints, unless \fBoptions:fail_open\fR is enabled and no endpoint is healthy\[char46]
 .PP
 .PP
 Suppose that \fBvips\fR contains a key-value pair \fB10\[char46]0\[char46]0\[char46]10:80\fR=\fB10\[char46]0\[char46]0\[char46]4:8080,20\[char46]0\[char46]0\[char46]4:8080\fR\[char46] To enable health checks for this virtual\(cqs endpoints, add two key-value pairs to \fBip_port_mappings\fR, with keys \fB10\[char46]0\[char46]0\[char46]4\fR and \fB20\[char46]0\[char46]0\[char46]4\fR, and add to \fBhealth_check\fR a reference to a \fBLoad_Balancer_Health_Check\fR row whose \fBvip\fR is set to \fB10\[char46]0\[char46]0\[char46]10\fR\[char46] The same approach can be used for IPv6 as well\[char46]
@@ -2360,6 +2360,9 @@ optional string, containing an integer
 .TQ 2.75in
 \fBoptions : failure_count\fR
 optional string, containing an integer
+.TQ 2.75in
+\fBoptions : fail_open\fR
+optional string, either \fBtrue\fR or \fBfalse\fR
 .RE
 .TQ .25in
 \fICommon Columns:\fR
@@ -2381,6 +2384,12 @@ The time, in seconds, after which a health check times out\[char46]
 The number of successful checks after which the endpoint is considered online\[char46]
 .IP "\fBoptions : failure_count\fR: optional string, containing an integer"
 The number of failure checks after which the endpoint is considered offline\[char46]
+.IP "\fBoptions : fail_open\fR: optional string, either \fBtrue\fR or \fBfalse\fR"
+If set to \fBtrue\fR and none of the VIP\(cqs endpoints is healthy, traffic is load balanced across all the endpoints that have health checks configured, instead of being dropped or rejected\[char46] In that case this option takes precedence over the \fBoptions:reject\fR option\[char46] As soon as at least one endpoint is healthy again, only the healthy endpoints are used\[char46]
+.IP
+A newly added endpoint is considered offline until its first health check succeeds\[char46] Therefore, when all the endpoints of a VIP are new, traffic is load balanced across all of them until the first health check succeeds\[char46]
+.IP
+The default is \fBfalse\fR\[char46]
 .ST "Common Columns:"
 .PP
 .IP "\fBexternal_ids\fR: map of string-string pairs"
@@ -3679,7 +3688,7 @@ If the CMS sets \fBoptions:dynamic-routing-redistribute\fR to \fBstatic\fR, this
 .PP
 .PP
 .PP
-Each row in this table represents one routing policy for a logical router that points to it through its \fBpolicies\fR column\[char46] The \fBaction\fR column for the highest-\fBpriority\fR matching row in this table determines a packet\(cqs treatment\[char46] If no row matches, packets are allowed by default\[char46] (Default-deny treatment is possible: add a rule with \fBpriority\fR 0, \fB1\fR as \fBmatch\fR, and \fBdrop\fR as \fBaction\fR\[char46])
+Each row in this table represents one routing policy for a logical router that points to it through its \fBpolicies\fR column\[char46] The \fBaction\fR column for the highest-\fBpriority\fR matching row in this table determines a packet\(cqs treatment\[char46] If no row matches, packets are allowed by default\[char46] (Default-deny treatment is possible: add a rule with \fBpriority\fR 1, \fB1\fR as \fBmatch\fR, and \fBdrop\fR as \fBaction\fR\[char46])
 .SS "Summary:
 .TQ 3.00in
 \fBpriority\fR
@@ -3800,6 +3809,9 @@ string
 \fBpriority\fR
 integer, in range 0 to 32,767
 .TQ 3.00in
+\fBname\fR
+string
+.TQ 3.00in
 \fBoptions : stateless\fR
 optional string
 .TQ 3.00in
@@ -3873,6 +3885,8 @@ When a logical router has multiple distributed gateway ports and this column is 
 The packets that the NAT rules should match, in addition to the match that is created based on the NAT type, in the same expression language used for the \fBmatch\fR column in the OVN Southbound database\(cqs \fBLogical_Flow\fR table\[char46] This allows for more fine-grained control over the NAT rule\[char46]
 .IP "\fBpriority\fR: integer, in range 0 to 32,767"
 The NAT rule\(cqs priority\[char46] Rules with numerically higher priority take precedence over those with lower\[char46] The priority is taken into account only if the \fBmatch\fR is defined\[char46]
+.IP "\fBname\fR: string"
+An optional name for identifying this NAT\[char46] Note that unlike many names in the database, there is no constraint that requires NAT names to be unique\[char46] It is up to the database user to ensure that, if desired, there is no name collision between NATs\[char46]
 .IP "\fBoptions : stateless\fR: optional string"
 Indicates if a dnat_and_snat rule should lead to connection tracking state or not\[char46]
 .IP "\fBoptions : stateless_icmp_helper\fR: optional string, either \fBtrue\fR or \fBfalse\fR"

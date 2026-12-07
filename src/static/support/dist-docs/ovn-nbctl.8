@@ -749,7 +749,7 @@ If \fB\-\-chain\fR is specified, only policies in the specified chain are consid
 Lists the polices on \fIrouter\fR\[char46]
 .SS "NAT Commands"
 .TP
-[\fB\-\-may\-exist\fR] [\fB\-\-stateless\fR] [\fB\-\-gateway\-port\fR=\fIGATEWAY_PORT\fR] [\-portrange] [\fB\-\-match\fR=\fIMATCH\fR] [\fB\-\-priority\fR=\fIPRIORITY\fR] \fBlr\-nat\-add\fR \fIrouter\fR \fItype\fR \fIexternal_ip\fR \fIlogical_ip\fR [\fIlogical_port\fR \fIexternal_mac\fR] [\fIexternal_port_range\fR]
+[\fB\-\-may\-exist\fR] [\fB\-\-stateless\fR] [\fB\-\-gateway\-port\fR=\fIGATEWAY_PORT\fR] [\-portrange] [\fB\-\-match\fR=\fIMATCH\fR] [\fB\-\-priority\fR=\fIPRIORITY\fR] [\fB\-\-name\fR=\fINAME\fR] \fBlr\-nat\-add\fR \fIrouter\fR \fItype\fR \fIexternal_ip\fR \fIlogical_ip\fR [\fIlogical_port\fR \fIexternal_mac\fR] [\fIexternal_port_range\fR]
 Adds the specified NAT to \fIrouter\fR\[char46] The \fItype\fR must be one of \fBsnat\fR, \fBdnat\fR, or \fBdnat_and_snat\fR\[char46] The \fIexternal_ip\fR is an IPv4 address\[char46] The \fIlogical_ip\fR is an IPv4 network (e\[char46]g 192\[char46]168\[char46]1\[char46]0/24) or an IPv4 address\[char46] The \fIlogical_port\fR and \fIexternal_mac\fR are only accepted when \fIrouter\fR is a distributed router (rather than a gateway router) and \fItype\fR is \fBdnat_and_snat\fR\[char46] The \fIlogical_port\fR is the name of an existing logical switch port where the \fIlogical_ip\fR resides\[char46] The \fIexternal_mac\fR is an Ethernet address\[char46]
 .IP
 When \fB\-\-stateless\fR is specified then it implies that we will be not use connection tracker, i\[char46]e internal ip and external ip are 1:1 mapped\[char46] This implies that \fB\-\-stateless\fR is applicable only to dnat_and_snat type NAT rules\[char46] An external ip with \fB\-\-stateless\fR NAT cannot be shared with any other NAT rule\[char46]
@@ -762,6 +762,8 @@ The \fB\-\-match\fR allows to specify the extra match condition\[char46] The ext
 .IP
 The \fB\-\-priority\fR option allows to specify order of NAT rule evaluation\[char46] Priority must be between \fB0\fR and \fB32767\fR, inclusive and can be only specified together with \fB\-\-match\fR\[char46]
 .IP
+The \fB\-\-name\fR option allows to specify an optional name for the NAT\[char46] There is no database constraint enforcing the name of a NAT to be unique\[char46]
+.IP
 When \fItype\fR is \fBdnat\fR, the externally visible IP address \fIexternal_ip\fR is DNATted to the IP address \fIlogical_ip\fR in the logical space\[char46]
 .IP
 When \fItype\fR is \fBsnat\fR, IP packets with their source IP address that either matches the IP address in \fIlogical_ip\fR or is in the network provided by \fIlogical_ip\fR is SNATed into the IP address in \fIexternal_ip\fR\[char46]
@@ -772,10 +774,14 @@ When the \fIlogical_port\fR and \fIexternal_mac\fR are specified, the NAT rule w
 .IP
 It is an error if a NAT already exists with the same values of \fIrouter\fR, \fItype\fR, \fIexternal_ip\fR, \fIlogical_ip\fR and \fIGATEWAY_PORT\fR (in case of multiple distributed gateway ports), unless \fB\-\-may\-exist\fR is specified\[char46] When \fB\-\-may\-exist\fR, \fIlogical_port\fR, and \fIexternal_mac\fR are all specified, the existing values of \fIlogical_port\fR and \fIexternal_mac\fR are overwritten\[char46]
 .TP
-[\fB\-\-if\-exists\fR] \fBlr\-nat\-del\fR \fIrouter\fR [\fItype\fR [\fIip\fR] [\fIgateway_port\fR]]
+[\fB\-\-if\-exists\fR] [\fB\-\-match\fR=\fIMATCH\fR] [\fB\-\-name\fR=\fINAME\fR] \fBlr\-nat\-del\fR \fIrouter\fR [\fItype\fR [\fIip\fR] [\fIgateway_port\fR]]
 Deletes NATs from \fIrouter\fR\[char46] If only \fIrouter\fR is supplied, all the NATs from the logical router are deleted\[char46] If \fItype\fR is also specified, then all the NATs that match the \fItype\fR will be deleted from the logical router\[char46] If \fIip\fR is also specified without specifying \fIgateway_port\fR, then all the NATs that match the \fItype\fR and \fIip\fR will be deleted from the logical router\[char46] If \fIgateway_port\fR is specified without specifying \fIip\fR, then all the NATs that match the \fItype\fR and \fIgateway_port\fR will be deleted from the logical router\[char46] If all the fields are given, then a single NAT rule that matches all the fields will be deleted\[char46] When \fItype\fR is \fBsnat\fR, the \fIip\fR should be logical_ip\[char46] When \fItype\fR is \fBdnat\fR or \fBdnat_and_snat\fR, the \fIip\fR should be external_ip\[char46]
 .IP
-It is an error if both \fIip\fR and \fIgateway_port\fR are specified and there is no matching NAT entry, unless \fB\-\-if\-exists\fR is specified\[char46]
+If a \fB\-\-match\fR option is provided, then only NATs whose match column matches \fIMATCH\fR will be deleted\[char46]
+.IP
+If a \fB\-\-name\fR option is provided, then only NATs whose name column matches \fINAME\fR will be deleted\[char46]
+.IP
+Assuming all inputs are valid, then \fBlr\-nat\-del\fR will return an error if no NATs were deleted\[char46] If \fB\-\-if\-exists\fR is specified, then no error is returned\[char46]
 .TP
 \fBlr\-nat\-list\fR \fIrouter\fR
 Lists the NATs on \fIrouter\fR\[char46]
