@@ -2401,6 +2401,20 @@ Load_Balancer TABLE
             For    IPv6    IP   to   port   mappings   might   be   defined   as
             [2001::1]=sw0-p1:[2002::1]. Remote endpoint: same as for IP.
 
+            By default, health checks are sent to the endpoint’s port using  the
+            load  balancer’s  protocol.  Both  can be overridden per endpoint by
+            adding them after the source IP:  port_name:source_ip:protocol:port,
+            optionally followed by :target_zone_name for a remote endpoint. pro‐
+            tocol  is either tcp or udp and port is in the range 1 to 65535. Ei‐
+            ther of them may be left empty to  keep  its  default.  An  endpoint
+            whose health check protocol or port is invalid is not monitored.
+
+            For  example, 10.0.0.4= sw0-p1:10.0.0.2:udp:8081 probes the endpoint
+            10.0.0.4 of a TCP load balancer with UDP health checks to port 8081,
+            sw0-p1:10.0.0.2::8081:az1 probes the remote endpoint with  the  load
+            balancer’s  protocol  on port 8081, and sw0-p1:[2002::1]:udp:8081 is
+            the IPv6 equivalent of the first example.
+
      selection_fields: set of strings, one of eth_dst, eth_src, ip_dst, ip_src,
      ipv6_dst, ipv6_src, tp_dst, or tp_src
             OVN native load balancers are supported using the OpenFlow groups of

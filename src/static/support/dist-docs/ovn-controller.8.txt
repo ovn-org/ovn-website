@@ -564,297 +564,339 @@ CONFIGURATION
                    Connection  to  the OVN management bridge in OvS. It defaults
                    to unix:br-int.mgmt when not specified.
 
+                   By default ovn-controller  connects  to  the  OVN  management
+                   bridge  through the bridge’s management socket as an implicit
+                   service connection: the connection has no  row  in  the  Con�‐
+                   troller  table,  its inactivity probe interval cannot be con‐
+                   figured, and it is not taken into account  for  the  bridge’s
+                   fail-open/fail-secure behavior.
+
+                   A  CMS  (or an operator) may instead configure a primary con‐
+                   troller on br-int and point ovn-controller at it,  for  exam‐
+                   ple:
+
+                   ovs-vsctl   --id=@c   create   Controller  target="ptcp:port"
+                   type=primary -- set bridge br-int controller=@c
+
+                   and then set  external_ids:ovn-bridge-remote  to  the  active
+                   counterpart     of     the     controller     target,    e.g.
+                   tcp:127.0.0.1:port. With this setup the connection is visible
+                   as a row in the Controller table, the inactivity probe inter‐
+                   val can  be  configured  through  external_ids:ovn-bridge-re�‐
+                   mote-probe-interval, and the bridge tracks the connection for
+                   fail-open/fail-secure purposes.
+
+                   Note that ovs-vswitchd reports is_connected as false for pas‐
+                   sive  controller  targets such as ptcp:port; in that case the
+                   connection liveness of  ovn-controller  has  to  be  observed
+                   through its logs or the flows it programs on the bridge.
+
+                   Note  that  setting  the first primary controller on a bridge
+                   clears the bridge’s OpenFlow, group,  and  meter  tables.  On
+                   br-int,  which  is  created with fail-mode=secure, traffic is
+                   dropped until ovn-controller reinstalls its  flows,  so  this
+                   operation  should  be  coordinated  with ovn-controller (e.g.
+                   performed before or while it is (re)connecting).
+
+                   Configuring a primary  controller  requires  an  ovs-vswitchd
+                   that  supports the type column of the Controller table; older
+                   versions reject it.
+
+                   ovn-controller never configures primary controllers by itself
+                   and the ovn-ctl scripts do not automate  this  configuration:
+                   it is the responsibility of the CMS or the operator.
+
             external_ids:ovn-bridge-remote-probe-interval
-                   The inactivity probe interval of the connection  to  the  OVN
-                   management  bridge,  in milliseconds. It defaults to zero. If
+                   The  inactivity  probe  interval of the connection to the OVN
+                   management bridge, in milliseconds. It defaults to  zero.  If
                    the value is zero, it disables the inactivity probe.
 
             external_ids:dynamic-routing-port-mapping
                    This setting works together with the Northbound dynamic-rout‐
-                   ing-port-name  option  on   Logical_Router_Ports.   See   the
+                   ing-port-name   option   on   Logical_Router_Ports.  See  the
                    ovn-nb(5) for more details.
 
-                   Note:  When  using  the routing-protocol-redirect option with
-                   veth pairs on Linux systems, this mapping may not  be  neces‐
-                   sary  as  ovn-controller  can automatically discover the veth
+                   Note: When using the  routing-protocol-redirect  option  with
+                   veth  pairs  on Linux systems, this mapping may not be neces‐
+                   sary as ovn-controller can automatically  discover  the  veth
                    peer interface name. See the routing-protocol-redirect option
                    documentation in ovn-nb(5) for details.
 
             external_ids:ovn-cleanup-on-exit
                    A boolean value that controls whether ovn-controller releases
                    this chassis’s logical port bindings and removes its Chassis,
-                   Chassis_Private, Encap, and IGMP_Group rows  when  it  termi‐
-                   nates  through the exit runtime command. The default value is
+                   Chassis_Private,  Encap,  and  IGMP_Group rows when it termi‐
+                   nates through the exit runtime command. The default value  is
                    true.
 
-                   If set to false, cleanup is skipped as if exit --restart  had
-                   been  used.  The --restart argument always skips cleanup, re‐
-                   gardless of this setting. The chassis-specific  form,  exter�‐
-                   nal_ids:ovn-cleanup-on-exit-[chassis],  is  also supported as
+                   If  set to false, cleanup is skipped as if exit --restart had
+                   been used. The --restart argument always skips  cleanup,  re‐
+                   gardless  of  this setting. The chassis-specific form, exter�‐
+                   nal_ids:ovn-cleanup-on-exit-[chassis], is also  supported  as
                    described below.
 
             external_ids:ovn-evpn-vxlan-ports
-                   Comma separated list of UDP ports used as a destination  port
+                   Comma  separated list of UDP ports used as a destination port
                    for the EVPN tunnels created by this ovn-controller.
 
             external_ids:ovn-evpn-local-ip
                    IP address list used as a source addresses for the EVPN traf‐
-                   fic  leaving  this  OVN  setup.  The ovn-evpn-local-ip can be
-                   specified by the CMS according to the following  syntax:  ex�‐
+                   fic leaving this OVN  setup.  The  ovn-evpn-local-ip  can  be
+                   specified  by  the CMS according to the following syntax: ex�‐
                    ternal_ids:ovn-evpn-local-ip=vni0-IPv4,vni1-IPv4,
-                   vni1-IPv6,IPv4,IPv6,  where if no VNI value is specified, OVN
+                   vni1-IPv6,IPv4,IPv6, where if no VNI value is specified,  OVN
                    will use the provided IP as default IP.
 
      Most of configuration options listed above can also be set for a particular
-     chassis name (see external_ids:system-id  for more information).  This  can
-     be  achieved  by  setting  external_ids:option-[chassis]  instead of exter�‐
+     chassis  name  (see external_ids:system-id  for more information). This can
+     be achieved by  setting  external_ids:option-[chassis]  instead  of  exter�‐
      nal_ids:option. For example, set external_ids:ovn-encap-ip-otherhv to use a
-     particular IP address for the controller instance named otherhv. Name  spe‐
-     cific  configuration  options always override any global options set in the
+     particular  IP address for the controller instance named otherhv. Name spe‐
+     cific configuration options always override any global options set  in  the
      database.
 
-     Chassis-specific configuration options in the database plus the ability  to
-     configure  the  chassis name to use via the system-id-override file or com‐
+     Chassis-specific  configuration options in the database plus the ability to
+     configure the chassis name to use via the system-id-override file  or  com‐
      mand line allows to run multiple ovn-controller instances with unique chas‐
-     sis names on the same host using the same vswitchd instance.  This  may  be
+     sis  names  on  the same host using the same vswitchd instance. This may be
      useful when running a hybrid setup with more than one CMS managing ports on
-     the  host, or to use different datapath types on the same host. In order to
-     support stateful features (ACLs, LBs, NAT) in multiple OVN deployments  co-
+     the host, or to use different datapath types on the same host. In order  to
+     support  stateful features (ACLs, LBs, NAT) in multiple OVN deployments co-
      hosted on the same chassis, CMS also need to separate conntrack zone ranges
-     between     the    co-hosted    ovn-controllers    through    the    exter�‐
+     between    the    co-hosted    ovn-controllers    through    the     exter�‐
      nal_ids:ct-zone-range configuration described in upcoming sections.
 
      ovn-controller reads the following values from the Open_vSwitch database of
      the local OVS instance:
 
             datapath-type from Bridge table
-                   This value is read from local OVS integration bridge  row  of
-                   Bridge  table  and populated in other_config:datapath-type of
+                   This  value  is read from local OVS integration bridge row of
+                   Bridge table and populated in  other_config:datapath-type  of
                    the Chassis table in the OVN_Southbound database.
 
             iface-types from Open_vSwitch table
-                   This value is populated in  other_config:iface-types  of  the
+                   This  value  is  populated in other_config:iface-types of the
                    Chassis table in the OVN_Southbound database.
 
             private_key, certificate, ca_cert, and bootstrap_ca_cert from SSL
             table
-                   These  values provide the SSL/TLS configuration used for con‐
+                   These values provide the SSL/TLS configuration used for  con‐
                    necting to the OVN southbound database server when an SSL/TLS
-                   connection type is  configured  via  external_ids:ovn-remote.
+                   connection  type  is  configured via external_ids:ovn-remote.
                    Note that this SSL/TLS configuration can also be provided via
                    command-line options, the configuration in the database takes
                    precedence if both are present.
 
 OPEN VSWITCH DATABASE USAGE
      ovn-controller uses a number of external_ids keys in the Open vSwitch data‐
-     base  to  keep  track  of ports and interfaces. For proper operation, users
+     base to keep track of ports and interfaces.  For  proper  operation,  users
      should not change or clear these keys:
 
             external_ids:ovn-chassis-id in the Port table
-                   The presence of this key identifies a tunnel port within  the
-                   integration  bridge as one created by ovn-controller to reach
-                   a remote chassis. Its value is the chassis ID of  the  remote
+                   The  presence of this key identifies a tunnel port within the
+                   integration bridge as one created by ovn-controller to  reach
+                   a  remote  chassis. Its value is the chassis ID of the remote
                    chassis.
 
             external_ids:ct-zone-range in the Open_vSwitch table
-                   The  presence  of  this  key identifies a minimum and maximum
+                   The presence of this key identifies  a  minimum  and  maximum
                    values for ct-zone ids dynamically selected by ovn-controller
-                   (boundaries are included in the range). Minimum  value  is  1
+                   (boundaries  are  included  in the range). Minimum value is 1
                    while maximum value is 65535.
 
             external_ids:ct-zone-* in the Bridge table
-                   Logical  ports  and gateway routers are assigned a connection
-                   tracking zone by ovn-controller  for  stateful  services.  To
-                   keep  state across restarts of ovn-controller, these keys are
-                   stored in the integration bridge’s  Bridge  table.  The  name
-                   contains  a  prefix  of  ct-zone- followed by the name of the
+                   Logical ports and gateway routers are assigned  a  connection
+                   tracking  zone  by  ovn-controller  for stateful services. To
+                   keep state across restarts of ovn-controller, these keys  are
+                   stored  in  the  integration  bridge’s Bridge table. The name
+                   contains a prefix of ct-zone- followed by  the  name  of  the
                    logical port or gateway router’s zone key. The value for this
                    key identifies the zone used for this port.
 
             external_ids:ovn-localnet-port in the Port table
-                   The presence of this key identifies a patch port as one  cre‐
-                   ated  by ovn-controller to connect the integration bridge and
-                   another bridge to implement  a  localnet  logical  port.  Its
+                   The  presence of this key identifies a patch port as one cre‐
+                   ated by ovn-controller to connect the integration bridge  and
+                   another  bridge  to  implement  a  localnet logical port. Its
                    value is the name of the logical port with type set to local�‐
-                   net     that     the     port    implements.    See    exter�‐
+                   net    that    the    port     implements.     See     exter�‐
                    nal_ids:ovn-bridge-mappings, above, for more information.
 
-                   Each localnet logical port is implemented as a pair of  patch
-                   ports,  one  in  the  integration  bridge, one in a different
+                   Each  localnet logical port is implemented as a pair of patch
+                   ports, one in the integration  bridge,  one  in  a  different
                    bridge, with the same external_ids:ovn-localnet-port value.
 
             external_ids:ovn-l2gateway-port in the Port table
-                   The presence of this key identifies a patch port as one  cre‐
-                   ated  by ovn-controller to connect the integration bridge and
-                   another bridge to implement a  l2gateway  logical  port.  Its
-                   value  is  the  name  of  the  logical  port with type set to
-                   l2gateway   that   the   port    implements.    See    exter�‐
+                   The  presence of this key identifies a patch port as one cre‐
+                   ated by ovn-controller to connect the integration bridge  and
+                   another  bridge  to  implement  a l2gateway logical port. Its
+                   value is the name of  the  logical  port  with  type  set  to
+                   l2gateway    that    the    port   implements.   See   exter�‐
                    nal_ids:ovn-bridge-mappings, above, for more information.
 
                    Each l2gateway logical port is implemented as a pair of patch
-                   ports,  one  in  the  integration  bridge, one in a different
+                   ports, one in the integration  bridge,  one  in  a  different
                    bridge, with the same external_ids:ovn-l2gateway-port value.
 
             external_ids:ovn-l3gateway-port in the Port table
-                   Older versions of  ovn-controller  used  this  key  on  patch
+                   Older  versions  of  ovn-controller  used  this  key on patch
                    ports. Current versions do not create or use such ports. Dur‐
                    ing normal operation after the startup delay, they remove ob‐
-                   solete  patch-port  pairs discovered through a port with this
+                   solete patch-port pairs discovered through a port  with  this
                    key on the integration bridge.
 
             external_ids:ovn-logical-patch-port in the Port table
-                   Older versions of  ovn-controller  used  this  key  on  patch
+                   Older  versions  of  ovn-controller  used  this  key on patch
                    ports. Current versions do not create or use such ports. Dur‐
                    ing normal operation after the startup delay, they remove ob‐
-                   solete  patch-port  pairs discovered through a port with this
+                   solete patch-port pairs discovered through a port  with  this
                    key on the integration bridge.
 
             external_ids:ovn-startup-ts in the Bridge table
-                   This key represents the timestamp (in milliseconds) at  which
+                   This  key represents the timestamp (in milliseconds) at which
                    ovn-controller process was started.
 
             external_ids:ovn-nb-cfg in the Bridge table
-                   This    key    represents    the    last   known   OVN_South�‐
-                   bound.SB_Global.nb_cfg value for which all  flows  have  been
+                   This   key   represents    the    last    known    OVN_South�‐
+                   bound.SB_Global.nb_cfg  value  for  which all flows have been
                    successfully installed in OVS.
 
             external_ids:ovn-nb-cfg-ts in the Bridge table
-                   This  key  represents  the timestamp (in milliseconds) of the
-                   last known OVN_Southbound.SB_Global.nb_cfg  value  for  which
+                   This key represents the timestamp (in  milliseconds)  of  the
+                   last  known  OVN_Southbound.SB_Global.nb_cfg  value for which
                    all flows have been successfully installed in OVS.
 
             external_ids:ovn-nb-cfg-sb-ts in the Bridge table
-                   This     key     records     the    value    of    OVN_South�‐
+                   This    key    records    the     value     of     OVN_South�‐
                    bound.SB_Global.nb_cfg_timestamp  that  corresponded  to  the
-                   ovn-nb-cfg  generation for which all flows have been success‐
-                   fully installed in OVS. It is the wall-clock  time  (in  mil‐
-                   liseconds  since  the  Unix  epoch) at which ovn-northd wrote
-                   that nb_cfg value to the Southbound database. The  difference
-                   between  this timestamp and ovn-nb-cfg-ts gives the per-chas‐
-                   sis end-to-end propagation  latency  for  that  configuration
-                   generation.  The key is absent when no timestamp is available
-                   (e.g. when NB_Global.options:enable_chassis_nb_cfg_update  is
+                   ovn-nb-cfg generation for which all flows have been  success‐
+                   fully  installed  in  OVS. It is the wall-clock time (in mil‐
+                   liseconds since the Unix epoch)  at  which  ovn-northd  wrote
+                   that  nb_cfg value to the Southbound database. The difference
+                   between this timestamp and ovn-nb-cfg-ts gives the  per-chas‐
+                   sis  end-to-end  propagation  latency  for that configuration
+                   generation. The key is absent when no timestamp is  available
+                   (e.g.  when NB_Global.options:enable_chassis_nb_cfg_update is
                    false).
 
             external_ids:ovn-installed and external_ids:ovn-installed-ts in the
             Interface table
-                   This  key  is set after all openflow operations corresponding
-                   to the OVS interface have been processed by ovs-vswitchd.  At
-                   the  same  time a timestamp, in milliseconds since the epoch,
+                   This key is set after all openflow  operations  corresponding
+                   to  the OVS interface have been processed by ovs-vswitchd. At
+                   the same time a timestamp, in milliseconds since  the  epoch,
                    is stored in external_ids:ovn-installed-ts.
 
             external_ids:ovn-evpn-tunnel in the Port and Interface table
-                   Presence of this key indicates that  the  Port/Interface  was
-                   created  by ovn-controller to be used as tunnel port for EVPN
+                   Presence  of  this  key indicates that the Port/Interface was
+                   created by ovn-controller to be used as tunnel port for  EVPN
                    traffic.
 
 OVN SOUTHBOUND DATABASE USAGE
-     ovn-controller reads from much of the OVN_Southbound database to guide  its
+     ovn-controller  reads from much of the OVN_Southbound database to guide its
      operation. ovn-controller also writes to the following tables:
 
             Chassis
-                   ovn-controller  creates and maintains the row that represents
+                   ovn-controller creates and maintains the row that  represents
                    its chassis. It writes the name, hostname, encaps, other_con�‐
-                   fig, and transport_zones columns. It removes the  row  during
+                   fig,  and  transport_zones columns. It removes the row during
                    exit cleanup.
 
             Chassis_Private
-                   ovn-controller  creates and maintains the private row for its
-                   chassis.  It  writes   the   name,   chassis,   nb_cfg,   and
-                   nb_cfg_timestamp  columns.  It  removes  the  row during exit
+                   ovn-controller creates and maintains the private row for  its
+                   chassis.   It   writes   the   name,   chassis,  nb_cfg,  and
+                   nb_cfg_timestamp columns. It  removes  the  row  during  exit
                    cleanup.
 
-            Encap  ovn-controller creates and maintains rows for the tunnel  en‐
-                   capsulations  by  which its chassis can be reached. It writes
-                   the type, ip, options, and chassis_name columns.  These  non-
-                   root  rows  are  removed with their owning Chassis row during
+            Encap  ovn-controller  creates and maintains rows for the tunnel en‐
+                   capsulations by which its chassis can be reached.  It  writes
+                   the  type,  ip, options, and chassis_name columns. These non-
+                   root rows are removed with their owning  Chassis  row  during
                    exit cleanup.
 
             Port_Binding
-                   ovn-controller claims and releases logical ports by  updating
-                   the  chassis  and additional_chassis columns. It also updates
-                   the up, encap, additional_encap, virtual_parent, and  options
-                   columns  when  required  by  the corresponding port behavior.
+                   ovn-controller  claims and releases logical ports by updating
+                   the chassis and additional_chassis columns. It  also  updates
+                   the  up, encap, additional_encap, virtual_parent, and options
+                   columns when required by  the  corresponding  port  behavior.
                    Exit cleanup releases bindings owned by this chassis.
 
             MAC_Binding
-                   ovn-controller creates and  updates  rows  as  instructed  by
+                   ovn-controller  creates  and  updates  rows  as instructed by
                    put_arp and put_nd logical actions, while simulating GARPs on
                    peer router datapaths, and when synchronizing EVPN neighbors.
-                   It  also  refreshes timestamps for active bindings. It writes
-                   the logical_port, ip, mac, datapath, and  timestamp  columns.
-                   These  changes persist beyond the lifetime of ovn-controller,
-                   except that EVPN-synchronized rows  are  removed  when  their
+                   It also refreshes timestamps for active bindings.  It  writes
+                   the  logical_port,  ip, mac, datapath, and timestamp columns.
+                   These changes persist beyond the lifetime of  ovn-controller,
+                   except  that  EVPN-synchronized  rows  are removed when their
                    corresponding neighbors become stale.
 
             Controller_Event
-                   ovn-controller  inserts  events  generated  by controller ac‐
-                   tions. It writes the  event_type,  event_info,  chassis,  and
+                   ovn-controller inserts events  generated  by  controller  ac‐
+                   tions.  It  writes  the  event_type, event_info, chassis, and
                    seq_num columns.
 
             IGMP_Group
-                   ovn-controller  creates, updates, and removes rows for multi‐
-                   cast groups learned on its chassis. It  writes  the  address,
+                   ovn-controller creates, updates, and removes rows for  multi‐
+                   cast  groups  learned  on its chassis. It writes the address,
                    protocol, datapath, chassis, ports, and chassis_name columns.
                    It removes rows owned by this chassis during exit cleanup.
 
             Service_Monitor
-                   ovn-controller  writes  the  status column with the result of
-                   each service health check. See ovn-sb(5) for the status  val‐
+                   ovn-controller writes the status column with  the  result  of
+                   each  service health check. See ovn-sb(5) for the status val‐
                    ues.
 
-            BFD    ovn-controller  writes  the  status  column  as  BFD sessions
+            BFD    ovn-controller writes  the  status  column  as  BFD  sessions
                    change state. See ovn-sb(5) for the state values.
 
-            FDB    ovn-controller creates and updates  forwarding  database  en‐
-                   tries  as  instructed  by the put_fdb logical action. It also
-                   refreshes timestamps for active entries. It writes  the  mac,
+            FDB    ovn-controller  creates  and  updates forwarding database en‐
+                   tries as instructed by the put_fdb logical  action.  It  also
+                   refreshes  timestamps  for active entries. It writes the mac,
                    dp_key, port_key, and timestamp columns.
 
             Learned_Route
-                   When   built   with  Linux  Netlink  support  (HAVE_NETLINK),
-                   ovn-controller synchronizes  routes  learned  from  the  host
-                   routing  table.  It  creates  and removes rows and writes the
+                   When  built  with  Linux  Netlink   support   (HAVE_NETLINK),
+                   ovn-controller  synchronizes  routes  learned  from  the host
+                   routing table. It creates and removes  rows  and  writes  the
                    datapath, logical_port, ip_prefix, and nexthop columns.
 
 RUNTIME MANAGEMENT COMMANDS
-     ovn-appctl can send commands to a running ovn-controller process. The  fol‐
+     ovn-appctl  can send commands to a running ovn-controller process. The fol‐
      lowing list describes commands specific to ovn-controller and its incremen‐
-     tal  processing  engine.  Shared OVS libraries can register additional com‐
-     mands; use ovn-appctl -t ovn-controller list-commands to list the  commands
+     tal processing engine. Shared OVS libraries can  register  additional  com‐
+     mands;  use ovn-appctl -t ovn-controller list-commands to list the commands
      available in a running process.
 
             exit [--restart]
                    Causes   ovn-controller   to   gracefully   terminate.   With
-                   --restart, it skips the database  cleanup  normally  done  on
+                   --restart,  it  skips  the  database cleanup normally done on
                    exit.
 
             ct-zone-list
-                   Lists  each  local  logical  port and its connection tracking
+                   Lists each local logical port  and  its  connection  tracking
                    zone.
 
             evpn/remote-vtep-list
-                   Lists the remote EVPN VTEPs learned from  the  host  neighbor
-                   table,  including  their  IP  addresses, UDP ports, and VNIs.
-                   This command is registered in all builds, but  when  ovn-con�‐
-                   troller    is    built    without   Linux   Netlink   support
+                   Lists  the  remote  EVPN VTEPs learned from the host neighbor
+                   table, including their IP addresses,  UDP  ports,  and  VNIs.
+                   This  command  is registered in all builds, but when ovn-con�‐
+                   troller   is   built   without    Linux    Netlink    support
                    (HAVE_NETLINK), it does not send a reply and ovn-appctl waits
                    indefinitely by default.
 
             evpn/vtep-arp-list
-                   Lists the EVPN ARP and IPv6 neighbor  entries  maintained  by
+                   Lists  the  EVPN  ARP and IPv6 neighbor entries maintained by
                    ovn-controller.
 
             evpn/vtep-binding-list
-                   Lists  the  bindings  between remote EVPN VTEPs and OVN data‐
+                   Lists the bindings between remote EVPN VTEPs  and  OVN  data‐
                    paths.
 
             evpn/vtep-fdb-list
-                   Lists the EVPN  forwarding  database  entries  maintained  by
+                   Lists  the  EVPN  forwarding  database  entries maintained by
                    ovn-controller.
 
             evpn/vtep-multicast-group-list
-                   Lists  the  EVPN multicast groups and their remote VTEP bind‐
+                   Lists the EVPN multicast groups and their remote  VTEP  bind‐
                    ings.
 
             meter-table-list
@@ -864,47 +906,47 @@ RUNTIME MANAGEMENT COMMANDS
                    Lists each group table entry and its local group id.
 
             inject-pkt microflow
-                   Injects microflow into the connected Open  vSwitch  instance.
-                   microflow  must contain an ingress logical port (inport argu‐
+                   Injects  microflow  into the connected Open vSwitch instance.
+                   microflow must contain an ingress logical port (inport  argu‐
                    ment) that is present on the Open vSwitch instance.
 
-                   The microflow argument describes the packet whose  forwarding
-                   is  to  be simulated, in the syntax of an OVN logical expres‐
-                   sion, as described in ovn-sb(5), to express constraints.  The
+                   The  microflow argument describes the packet whose forwarding
+                   is to be simulated, in the syntax of an OVN  logical  expres‐
+                   sion,  as described in ovn-sb(5), to express constraints. The
                    parser understands prerequisites; for example, if the expres‐
-                   sion  refers to ip4.src, there is no need to explicitly state
+                   sion refers to ip4.src, there is no need to explicitly  state
                    ip4 or eth.type == 0x800.
 
             connection-status
                    Show OVN SBDB connection status for the chassis.
 
             recompute
-                   Trigger a full compute iteration in ovn-controller  based  on
-                   the  contents  of the Southbound database and local OVS data‐
-                   base. This command is  deprecated;  use  inc-engine/recompute
+                   Trigger  a  full compute iteration in ovn-controller based on
+                   the contents of the Southbound database and local  OVS  data‐
+                   base.  This  command  is deprecated; use inc-engine/recompute
                    instead.
 
                    This command is intended to use only in the event of a bug in
-                   the  incremental processing engine in ovn-controller to avoid
+                   the incremental processing engine in ovn-controller to  avoid
                    inconsistent states. It should therefore be used with care as
                    full recomputes are cpu intensive.
 
             sb-cluster-state-reset
-                   Reset southbound database cluster status when  databases  are
+                   Reset  southbound  database cluster status when databases are
                    destroyed and rebuilt.
 
-                   If  all  databases in a clustered southbound database are re‐
-                   moved from disk, then the stored index of all databases  will
+                   If all databases in a clustered southbound database  are  re‐
+                   moved  from disk, then the stored index of all databases will
                    be reset to zero. This will cause ovn-controller to be unable
-                   to  read or write to the southbound database, because it will
-                   always detect the data as stale. In such  a  case,  run  this
-                   command  so that ovn-controller will reset its local index so
+                   to read or write to the southbound database, because it  will
+                   always  detect  the  data  as stale. In such a case, run this
+                   command so that ovn-controller will reset its local index  so
                    that it can interact with the southbound database again.
 
             debug/delay-nb-cfg-report seconds
-                   This command is used to  delay  ovn-controller  updating  the
-                   nb_cfg  back  to OVN_Southbound database. This is useful when
-                   ovn-nbctl --wait=hv is used to measure end-to-end latency  in
+                   This  command  is  used  to delay ovn-controller updating the
+                   nb_cfg back to OVN_Southbound database. This is  useful  when
+                   ovn-nbctl  --wait=hv is used to measure end-to-end latency in
                    a large scale environment. See ovn-nbctl(8) for more details.
 
             debug/dump-lflow-conj-ids
@@ -912,14 +954,14 @@ RUNTIME MANAGEMENT COMMANDS
                    ovn-controller.
 
             debug/dump-local-bindings
-                   Dumps  the  local  logical  port  binding  data maintained by
+                   Dumps the local  logical  port  binding  data  maintained  by
                    ovn-controller.
 
             debug/dump-local-datapaths
                    Dumps the local datapaths maintained by ovn-controller.
 
             debug/dump-local-template-vars
-                   Dumps the  chassis-local  template  variables  maintained  by
+                   Dumps  the  chassis-local  template  variables  maintained by
                    ovn-controller.
 
             debug/dump-mac-bindings
@@ -932,9 +974,9 @@ RUNTIME MANAGEMENT COMMANDS
                    Dumps the logical ports related to this chassis.
 
             debug/enable-timewarp
-                   Enables  the  time-warp  facility and registers the time/stop
-                   and time/warp commands, which respectively stop  and  advance
-                   the  monotonic clock for debugging and testing time-based be‐
+                   Enables the time-warp facility and  registers  the  time/stop
+                   and  time/warp  commands, which respectively stop and advance
+                   the monotonic clock for debugging and testing time-based  be‐
                    havior.
 
             debug/pause
@@ -944,7 +986,7 @@ RUNTIME MANAGEMENT COMMANDS
                    Resumes a processing loop paused by debug/pause.
 
             debug/status
-                   Reports whether  the  main  processing  loop  is  running  or
+                   Reports  whether  the  main  processing  loop  is  running or
                    paused.
 
             lflow-cache/flush
@@ -955,18 +997,18 @@ RUNTIME MANAGEMENT COMMANDS
                    cache type entry counts.
 
             flush-lflow-cache
-                   Flushes  the  logical flow cache. This command is deprecated;
+                   Flushes the logical flow cache. This command  is  deprecated;
                    use lflow-cache/flush instead.
 
             inc-engine/list-engines
-                   Lists the names of the registered incremental processing  en‐
-                   gines.  The  other  inc-engine/ commands accept --engine=name
-                   before their positional arguments. The selector  is  optional
-                   with  one registered engine and required with multiple regis‐
+                   Lists  the names of the registered incremental processing en‐
+                   gines. The other inc-engine/  commands  accept  --engine=name
+                   before  their  positional arguments. The selector is optional
+                   with one registered engine and required with multiple  regis‐
                    tered engines.
 
             inc-engine/show-stats
-                   Displays the following ovn-controller counters for  each  en‐
+                   Displays  the  following ovn-controller counters for each en‐
                    gine node:
 
                    •      recompute
@@ -976,43 +1018,43 @@ RUNTIME MANAGEMENT COMMANDS
                    •      cancel
 
             inc-engine/show-stats engine_node_name [counter_name]
-                   Display  the  ovn-controller engine counter(s) for the speci‐
-                   fied engine_node_name. counter_name is optional  and  can  be
+                   Display the ovn-controller engine counter(s) for  the  speci‐
+                   fied  engine_node_name.  counter_name  is optional and can be
                    one of recompute, compute or cancel.
 
             inc-engine/clear-stats
                    Reset ovn-controller engine counters.
 
             inc-engine/recompute
-                   Triggers  a  full recompute of the incremental processing en‐
+                   Triggers a full recompute of the incremental  processing  en‐
                    gine on the next iteration.
 
             inc-engine/compute-log-timeout msecs
-                   Sets the threshold in milliseconds that  determines  the  log
-                   severity  for  engine  recomputes and incremental change han‐
-                   dlers. Events taking more than msecs milliseconds are  logged
-                   at  INFO, subject to rate limiting; shorter events and events
-                   taking exactly msecs milliseconds are logged  at  DEBUG.  The
+                   Sets  the  threshold  in milliseconds that determines the log
+                   severity for engine recomputes and  incremental  change  han‐
+                   dlers.  Events taking more than msecs milliseconds are logged
+                   at INFO, subject to rate limiting; shorter events and  events
+                   taking  exactly  msecs  milliseconds are logged at DEBUG. The
                    default threshold is 500 milliseconds.
 
             inc-engine/list-stopwatches [node]
-                   Lists  the  engine  nodes  and their change handler names. If
+                   Lists the engine nodes and their  change  handler  names.  If
                    node is specified, only the handlers for that engine node are
                    listed.
 
             inc-engine/enable-stopwatch [node]
-                   Enables the per-node and per-handler stopwatches in  the  in‐
-                   cremental  processing engine. If node is specified, only that
-                   node’s stopwatches are enabled; otherwise all nodes  are  af‐
+                   Enables  the  per-node and per-handler stopwatches in the in‐
+                   cremental processing engine. If node is specified, only  that
+                   node’s  stopwatches  are enabled; otherwise all nodes are af‐
                    fected. While enabled, every engine node recompute and change
-                   handler  invocation  is  timed  and the results can be viewed
-                   with the stopwatch/show command. Stopwatches are disabled  by
+                   handler invocation is timed and the  results  can  be  viewed
+                   with  the stopwatch/show command. Stopwatches are disabled by
                    default because they add measurable CPU overhead.
 
             inc-engine/disable-stopwatch [node]
-                   Disables  the per-node and per-handler stopwatches in the in‐
-                   cremental processing engine. If node is specified, only  that
-                   node’s  stopwatches are disabled; otherwise all nodes are af‐
+                   Disables the per-node and per-handler stopwatches in the  in‐
+                   cremental  processing engine. If node is specified, only that
+                   node’s stopwatches are disabled; otherwise all nodes are  af‐
                    fected. This is the default state.
 
 OVN 26.09.90                     ovn-controller                ovn-controller(8)

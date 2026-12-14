@@ -322,6 +322,24 @@ When used, this configuration value specifies the maximum timeout (in seconds) b
 .TP
 \fBexternal_ids:ovn\-bridge\-remote\fR
 Connection to the OVN management bridge in OvS\[char46] It defaults to \fBunix:\fIbr-int\fB\[char46]mgmt\fR when not specified\[char46]
+.IP
+By default \fBovn\-controller\fR connects to the OVN management bridge through the bridge\(cqs management socket as an implicit \fBservice\fR connection: the connection has no row in the \fBController\fR table, its inactivity probe interval cannot be configured, and it is not taken into account for the bridge\(cqs fail-open/fail-secure behavior\[char46]
+.IP
+A CMS (or an operator) may instead configure a \fBprimary\fR controller on \fBbr\-int\fR and point \fBovn\-controller\fR at it, for example:
+.IP
+\fBovs\-vsctl \-\-id=@c create Controller
+target=\(dqptcp:\fIport\fB\(dq type=primary \-\- set bridge
+\fIbr-int\fB controller=@c\fR
+.IP
+and then set \fBexternal_ids:ovn\-bridge\-remote\fR to the active counterpart of the controller target, e\[char46]g\[char46] \fBtcp:127\[char46]0\[char46]0\[char46]1:\fIport\fB\fR\[char46] With this setup the connection is visible as a row in the \fBController\fR table, the inactivity probe interval can be configured through \fBexternal_ids:ovn\-bridge\-remote\-probe\-interval\fR, and the bridge tracks the connection for fail-open/fail-secure purposes\[char46]
+.IP
+Note that \fBovs\-vswitchd\fR reports \fBis_connected\fR as false for passive controller targets such as \fBptcp:\fIport\fB\fR; in that case the connection liveness of \fBovn\-controller\fR has to be observed through its logs or the flows it programs on the bridge\[char46]
+.IP
+Note that setting the first primary controller on a bridge clears the bridge\(cqs OpenFlow, group, and meter tables\[char46] On \fBbr\-int\fR, which is created with \fBfail\-mode=secure\fR, traffic is dropped until \fBovn\-controller\fR reinstalls its flows, so this operation should be coordinated with \fBovn\-controller\fR (e\[char46]g\[char46] performed before or while it is (re)connecting)\[char46]
+.IP
+Configuring a primary controller requires an \fBovs\-vswitchd\fR that supports the \fBtype\fR column of the \fBController\fR table; older versions reject it\[char46]
+.IP
+\fBovn\-controller\fR never configures primary controllers by itself and the \fBovn\-ctl\fR scripts do not automate this configuration: it is the responsibility of the CMS or the operator\[char46]
 .TP
 \fBexternal_ids:ovn\-bridge\-remote\-probe\-interval\fR
 The inactivity probe interval of the connection to the OVN management bridge, in milliseconds\[char46] It defaults to zero\[char46] If the value is zero, it disables the inactivity probe\[char46]

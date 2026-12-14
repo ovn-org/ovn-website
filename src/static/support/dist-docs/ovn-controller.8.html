@@ -565,297 +565,339 @@
                    Connection  to  the OVN management bridge in OvS. It defaults
                    to <b>u</b><b>n</b><b>i</b><b>x</b><b>:</b><u>b</u><u>r</u><u>-</u><u>i</u><u>n</u><u>t</u><b>.</b><b>m</b><b>g</b><b>m</b><b>t</b> when not specified.
 
+                   By default <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  connects  to  the  OVN  management
+                   bridge  through the bridge’s management socket as an implicit
+                   <b>s</b><b>e</b><b>r</b><b>v</b><b>i</b><b>c</b><b>e</b> connection: the connection has no  row  in  the  <b>C</b><b>o</b><b>n</b>‐‐
+                   <b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  table,  its inactivity probe interval cannot be con‐
+                   figured, and it is not taken into account  for  the  bridge’s
+                   fail-open/fail-secure behavior.
+
+                   A  CMS  (or an operator) may instead configure a <b>p</b><b>r</b><b>i</b><b>m</b><b>a</b><b>r</b><b>y</b> con‐
+                   troller on <b>b</b><b>r</b><b>-</b><b>i</b><b>n</b><b>t</b> and point <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> at it,  for  exam‐
+                   ple:
+
+                   <b>o</b><b>v</b><b>s</b><b>-</b><b>v</b><b>s</b><b>c</b><b>t</b><b>l</b>   <b>-</b><b>-</b><b>i</b><b>d</b><b>=</b><b>@</b><b>c</b>   <b>c</b><b>r</b><b>e</b><b>a</b><b>t</b><b>e</b>   <b>C</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  <b>t</b><b>a</b><b>r</b><b>g</b><b>e</b><b>t</b><b>=</b><b>"</b><b>p</b><b>t</b><b>c</b><b>p</b><b>:</b><u>p</u><u>o</u><u>r</u><u>t</u><b>"</b>
+                   <b>t</b><b>y</b><b>p</b><b>e</b><b>=</b><b>p</b><b>r</b><b>i</b><b>m</b><b>a</b><b>r</b><b>y</b> <b>-</b><b>-</b> <b>s</b><b>e</b><b>t</b> <b>b</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b> <u>b</u><u>r</u><u>-</u><u>i</u><u>n</u><u>t</u> <b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b><b>=</b><b>@</b><b>c</b>
+
+                   and then set  <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>b</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b><b>-</b><b>r</b><b>e</b><b>m</b><b>o</b><b>t</b><b>e</b>  to  the  active
+                   counterpart     of     the     controller     target,    e.g.
+                   <b>t</b><b>c</b><b>p</b><b>:</b><b>1</b><b>2</b><b>7</b><b>.</b><b>0</b><b>.</b><b>0</b><b>.</b><b>1</b><b>:</b><u>p</u><u>o</u><u>r</u><u>t</u>. With this setup the connection is visible
+                   as a row in the <b>C</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> table, the inactivity probe inter‐
+                   val can  be  configured  through  <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>b</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b><b>-</b><b>r</b><b>e</b>‐‐
+                   <b>m</b><b>o</b><b>t</b><b>e</b><b>-</b><b>p</b><b>r</b><b>o</b><b>b</b><b>e</b><b>-</b><b>i</b><b>n</b><b>t</b><b>e</b><b>r</b><b>v</b><b>a</b><b>l</b>, and the bridge tracks the connection for
+                   fail-open/fail-secure purposes.
+
+                   Note that <b>o</b><b>v</b><b>s</b><b>-</b><b>v</b><b>s</b><b>w</b><b>i</b><b>t</b><b>c</b><b>h</b><b>d</b> reports <b>i</b><b>s</b><b>_</b><b>c</b><b>o</b><b>n</b><b>n</b><b>e</b><b>c</b><b>t</b><b>e</b><b>d</b> as false for pas‐
+                   sive  controller  targets such as <b>p</b><b>t</b><b>c</b><b>p</b><b>:</b><u>p</u><u>o</u><u>r</u><u>t</u>; in that case the
+                   connection liveness of  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  has  to  be  observed
+                   through its logs or the flows it programs on the bridge.
+
+                   Note  that  setting  the first primary controller on a bridge
+                   clears the bridge’s OpenFlow, group,  and  meter  tables.  On
+                   <b>b</b><b>r</b><b>-</b><b>i</b><b>n</b><b>t</b>,  which  is  created with <b>f</b><b>a</b><b>i</b><b>l</b><b>-</b><b>m</b><b>o</b><b>d</b><b>e</b><b>=</b><b>s</b><b>e</b><b>c</b><b>u</b><b>r</b><b>e</b>, traffic is
+                   dropped until <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> reinstalls its  flows,  so  this
+                   operation  should  be  coordinated  with <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> (e.g.
+                   performed before or while it is (re)connecting).
+
+                   Configuring a primary  controller  requires  an  <b>o</b><b>v</b><b>s</b><b>-</b><b>v</b><b>s</b><b>w</b><b>i</b><b>t</b><b>c</b><b>h</b><b>d</b>
+                   that  supports the <b>t</b><b>y</b><b>p</b><b>e</b> column of the <b>C</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> table; older
+                   versions reject it.
+
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> never configures primary controllers by itself
+                   and the <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>t</b><b>l</b> scripts do not automate  this  configuration:
+                   it is the responsibility of the CMS or the operator.
+
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>b</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b><b>-</b><b>r</b><b>e</b><b>m</b><b>o</b><b>t</b><b>e</b><b>-</b><b>p</b><b>r</b><b>o</b><b>b</b><b>e</b><b>-</b><b>i</b><b>n</b><b>t</b><b>e</b><b>r</b><b>v</b><b>a</b><b>l</b>
-                   The inactivity probe interval of the connection  to  the  OVN
-                   management  bridge,  in milliseconds. It defaults to zero. If
+                   The  inactivity  probe  interval of the connection to the OVN
+                   management bridge, in milliseconds. It defaults to  zero.  If
                    the value is zero, it disables the inactivity probe.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>d</b><b>y</b><b>n</b><b>a</b><b>m</b><b>i</b><b>c</b><b>-</b><b>r</b><b>o</b><b>u</b><b>t</b><b>i</b><b>n</b><b>g</b><b>-</b><b>p</b><b>o</b><b>r</b><b>t</b><b>-</b><b>m</b><b>a</b><b>p</b><b>p</b><b>i</b><b>n</b><b>g</b>
                    This setting works together with the Northbound dynamic-rout‐
-                   ing-port-name  option  on   Logical_Router_Ports.   See   the
+                   ing-port-name   option   on   Logical_Router_Ports.  See  the
                    <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b>(5) for more details.
 
-                   Note:  When  using  the <b>r</b><b>o</b><b>u</b><b>t</b><b>i</b><b>n</b><b>g</b><b>-</b><b>p</b><b>r</b><b>o</b><b>t</b><b>o</b><b>c</b><b>o</b><b>l</b><b>-</b><b>r</b><b>e</b><b>d</b><b>i</b><b>r</b><b>e</b><b>c</b><b>t</b> option with
-                   veth pairs on Linux systems, this mapping may not  be  neces‐
-                   sary  as  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  can automatically discover the veth
+                   Note: When using the  <b>r</b><b>o</b><b>u</b><b>t</b><b>i</b><b>n</b><b>g</b><b>-</b><b>p</b><b>r</b><b>o</b><b>t</b><b>o</b><b>c</b><b>o</b><b>l</b><b>-</b><b>r</b><b>e</b><b>d</b><b>i</b><b>r</b><b>e</b><b>c</b><b>t</b>  option  with
+                   veth  pairs  on Linux systems, this mapping may not be neces‐
+                   sary as <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> can automatically  discover  the  veth
                    peer interface name. See the <b>r</b><b>o</b><b>u</b><b>t</b><b>i</b><b>n</b><b>g</b><b>-</b><b>p</b><b>r</b><b>o</b><b>t</b><b>o</b><b>c</b><b>o</b><b>l</b><b>-</b><b>r</b><b>e</b><b>d</b><b>i</b><b>r</b><b>e</b><b>c</b><b>t</b> option
                    documentation in <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b>(5) for details.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>l</b><b>e</b><b>a</b><b>n</b><b>u</b><b>p</b><b>-</b><b>o</b><b>n</b><b>-</b><b>e</b><b>x</b><b>i</b><b>t</b>
                    A boolean value that controls whether <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> releases
                    this chassis’s logical port bindings and removes its <b>C</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b>,
-                   <b>C</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>_</b><b>P</b><b>r</b><b>i</b><b>v</b><b>a</b><b>t</b><b>e</b>, <b>E</b><b>n</b><b>c</b><b>a</b><b>p</b>, and <b>I</b><b>G</b><b>M</b><b>P</b><b>_</b><b>G</b><b>r</b><b>o</b><b>u</b><b>p</b> rows  when  it  termi‐
-                   nates  through the <b>e</b><b>x</b><b>i</b><b>t</b> runtime command. The default value is
+                   <b>C</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>_</b><b>P</b><b>r</b><b>i</b><b>v</b><b>a</b><b>t</b><b>e</b>,  <b>E</b><b>n</b><b>c</b><b>a</b><b>p</b>,  and  <b>I</b><b>G</b><b>M</b><b>P</b><b>_</b><b>G</b><b>r</b><b>o</b><b>u</b><b>p</b> rows when it termi‐
+                   nates through the <b>e</b><b>x</b><b>i</b><b>t</b> runtime command. The default value  is
                    <b>t</b><b>r</b><b>u</b><b>e</b>.
 
-                   If set to <b>f</b><b>a</b><b>l</b><b>s</b><b>e</b>, cleanup is skipped as if <b>e</b><b>x</b><b>i</b><b>t</b> <b>-</b><b>-</b><b>r</b><b>e</b><b>s</b><b>t</b><b>a</b><b>r</b><b>t</b>  had
-                   been  used.  The <b>-</b><b>-</b><b>r</b><b>e</b><b>s</b><b>t</b><b>a</b><b>r</b><b>t</b> argument always skips cleanup, re‐
-                   gardless of this setting. The chassis-specific  form,  <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b>‐‐
-                   <b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>l</b><b>e</b><b>a</b><b>n</b><b>u</b><b>p</b><b>-</b><b>o</b><b>n</b><b>-</b><b>e</b><b>x</b><b>i</b><b>t</b><b>-</b><b>[</b><b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>]</b>,  is  also supported as
+                   If  set to <b>f</b><b>a</b><b>l</b><b>s</b><b>e</b>, cleanup is skipped as if <b>e</b><b>x</b><b>i</b><b>t</b> <b>-</b><b>-</b><b>r</b><b>e</b><b>s</b><b>t</b><b>a</b><b>r</b><b>t</b> had
+                   been used. The <b>-</b><b>-</b><b>r</b><b>e</b><b>s</b><b>t</b><b>a</b><b>r</b><b>t</b> argument always skips  cleanup,  re‐
+                   gardless  of  this setting. The chassis-specific form, <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b>‐‐
+                   <b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>l</b><b>e</b><b>a</b><b>n</b><b>u</b><b>p</b><b>-</b><b>o</b><b>n</b><b>-</b><b>e</b><b>x</b><b>i</b><b>t</b><b>-</b><b>[</b><b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>]</b>, is also  supported  as
                    described below.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>e</b><b>v</b><b>p</b><b>n</b><b>-</b><b>v</b><b>x</b><b>l</b><b>a</b><b>n</b><b>-</b><b>p</b><b>o</b><b>r</b><b>t</b><b>s</b>
-                   Comma separated list of UDP ports used as a destination  port
+                   Comma  separated list of UDP ports used as a destination port
                    for the EVPN tunnels created by this ovn-controller.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>e</b><b>v</b><b>p</b><b>n</b><b>-</b><b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>-</b><b>i</b><b>p</b>
                    IP address list used as a source addresses for the EVPN traf‐
-                   fic  leaving  this  OVN  setup.  The <b>o</b><b>v</b><b>n</b><b>-</b><b>e</b><b>v</b><b>p</b><b>n</b><b>-</b><b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>-</b><b>i</b><b>p</b> can be
-                   specified by the CMS according to the following  syntax:  <b>e</b><b>x</b>‐‐
+                   fic leaving this OVN  setup.  The  <b>o</b><b>v</b><b>n</b><b>-</b><b>e</b><b>v</b><b>p</b><b>n</b><b>-</b><b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>-</b><b>i</b><b>p</b>  can  be
+                   specified  by  the CMS according to the following syntax: <b>e</b><b>x</b>‐‐
                    <b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>e</b><b>v</b><b>p</b><b>n</b><b>-</b><b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>-</b><b>i</b><b>p</b><b>=</b><b>v</b><b>n</b><b>i</b><b>0</b><b>-</b><b>I</b><b>P</b><b>v</b><b>4</b><b>,</b><b>v</b><b>n</b><b>i</b><b>1</b><b>-</b><b>I</b><b>P</b><b>v</b><b>4</b><b>,</b>
-                   <b>v</b><b>n</b><b>i</b><b>1</b><b>-</b><b>I</b><b>P</b><b>v</b><b>6</b><b>,</b><b>I</b><b>P</b><b>v</b><b>4</b><b>,</b><b>I</b><b>P</b><b>v</b><b>6</b>,  where if no VNI value is specified, OVN
+                   <b>v</b><b>n</b><b>i</b><b>1</b><b>-</b><b>I</b><b>P</b><b>v</b><b>6</b><b>,</b><b>I</b><b>P</b><b>v</b><b>4</b><b>,</b><b>I</b><b>P</b><b>v</b><b>6</b>, where if no VNI value is specified,  OVN
                    will use the provided IP as default IP.
 
      Most of configuration options listed above can also be set for a particular
-     chassis name (see <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>s</b><b>y</b><b>s</b><b>t</b><b>e</b><b>m</b><b>-</b><b>i</b><b>d</b>  for more information).  This  can
-     be  achieved  by  setting  <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>p</b><b>t</b><b>i</b><b>o</b><b>n</b><b>-</b><b>[</b><b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>]</b>  instead of <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b>‐‐
+     chassis  name  (see <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>s</b><b>y</b><b>s</b><b>t</b><b>e</b><b>m</b><b>-</b><b>i</b><b>d</b>  for more information). This can
+     be achieved by  setting  <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>p</b><b>t</b><b>i</b><b>o</b><b>n</b><b>-</b><b>[</b><b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>]</b>  instead  of  <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b>‐‐
      <b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>p</b><b>t</b><b>i</b><b>o</b><b>n</b>. For example, set <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>e</b><b>n</b><b>c</b><b>a</b><b>p</b><b>-</b><b>i</b><b>p</b><b>-</b><b>o</b><b>t</b><b>h</b><b>e</b><b>r</b><b>h</b><b>v</b> to use a
-     particular IP address for the controller instance named <b>o</b><b>t</b><b>h</b><b>e</b><b>r</b><b>h</b><b>v</b>. Name  spe‐
-     cific  configuration  options always override any global options set in the
+     particular  IP address for the controller instance named <b>o</b><b>t</b><b>h</b><b>e</b><b>r</b><b>h</b><b>v</b>. Name spe‐
+     cific configuration options always override any global options set  in  the
      database.
 
-     Chassis-specific configuration options in the database plus the ability  to
-     configure  the  chassis name to use via the <b>s</b><b>y</b><b>s</b><b>t</b><b>e</b><b>m</b><b>-</b><b>i</b><b>d</b><b>-</b><b>o</b><b>v</b><b>e</b><b>r</b><b>r</b><b>i</b><b>d</b><b>e</b> file or com‐
+     Chassis-specific  configuration options in the database plus the ability to
+     configure the chassis name to use via the <b>s</b><b>y</b><b>s</b><b>t</b><b>e</b><b>m</b><b>-</b><b>i</b><b>d</b><b>-</b><b>o</b><b>v</b><b>e</b><b>r</b><b>r</b><b>i</b><b>d</b><b>e</b> file  or  com‐
      mand line allows to run multiple <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> instances with unique chas‐
-     sis names on the same host using the same <b>v</b><b>s</b><b>w</b><b>i</b><b>t</b><b>c</b><b>h</b><b>d</b> instance.  This  may  be
+     sis  names  on  the same host using the same <b>v</b><b>s</b><b>w</b><b>i</b><b>t</b><b>c</b><b>h</b><b>d</b> instance. This may be
      useful when running a hybrid setup with more than one CMS managing ports on
-     the  host, or to use different datapath types on the same host. In order to
-     support stateful features (ACLs, LBs, NAT) in multiple OVN deployments  co-
+     the host, or to use different datapath types on the same host. In order  to
+     support  stateful features (ACLs, LBs, NAT) in multiple OVN deployments co-
      hosted on the same chassis, CMS also need to separate conntrack zone ranges
-     between     the    co-hosted    ovn-controllers    through    the    <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b>‐‐
+     between    the    co-hosted    ovn-controllers    through    the     <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b>‐‐
      <b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>c</b><b>t</b><b>-</b><b>z</b><b>o</b><b>n</b><b>e</b><b>-</b><b>r</b><b>a</b><b>n</b><b>g</b><b>e</b> configuration described in upcoming sections.
 
      <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> reads the following values from the <b>O</b><b>p</b><b>e</b><b>n</b><b>_</b><b>v</b><b>S</b><b>w</b><b>i</b><b>t</b><b>c</b><b>h</b> database of
      the local OVS instance:
 
             <b>d</b><b>a</b><b>t</b><b>a</b><b>p</b><b>a</b><b>t</b><b>h</b><b>-</b><b>t</b><b>y</b><b>p</b><b>e</b> from <b>B</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b> table
-                   This value is read from local OVS integration bridge  row  of
-                   <b>B</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b>  table  and populated in <b>o</b><b>t</b><b>h</b><b>e</b><b>r</b><b>_</b><b>c</b><b>o</b><b>n</b><b>f</b><b>i</b><b>g</b><b>:</b><b>d</b><b>a</b><b>t</b><b>a</b><b>p</b><b>a</b><b>t</b><b>h</b><b>-</b><b>t</b><b>y</b><b>p</b><b>e</b> of
+                   This  value  is read from local OVS integration bridge row of
+                   <b>B</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b> table and populated in  <b>o</b><b>t</b><b>h</b><b>e</b><b>r</b><b>_</b><b>c</b><b>o</b><b>n</b><b>f</b><b>i</b><b>g</b><b>:</b><b>d</b><b>a</b><b>t</b><b>a</b><b>p</b><b>a</b><b>t</b><b>h</b><b>-</b><b>t</b><b>y</b><b>p</b><b>e</b>  of
                    the <b>C</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b> table in the OVN_Southbound database.
 
             <b>i</b><b>f</b><b>a</b><b>c</b><b>e</b><b>-</b><b>t</b><b>y</b><b>p</b><b>e</b><b>s</b> from <b>O</b><b>p</b><b>e</b><b>n</b><b>_</b><b>v</b><b>S</b><b>w</b><b>i</b><b>t</b><b>c</b><b>h</b> table
-                   This value is populated in  <b>o</b><b>t</b><b>h</b><b>e</b><b>r</b><b>_</b><b>c</b><b>o</b><b>n</b><b>f</b><b>i</b><b>g</b><b>:</b><b>i</b><b>f</b><b>a</b><b>c</b><b>e</b><b>-</b><b>t</b><b>y</b><b>p</b><b>e</b><b>s</b>  of  the
+                   This  value  is  populated in <b>o</b><b>t</b><b>h</b><b>e</b><b>r</b><b>_</b><b>c</b><b>o</b><b>n</b><b>f</b><b>i</b><b>g</b><b>:</b><b>i</b><b>f</b><b>a</b><b>c</b><b>e</b><b>-</b><b>t</b><b>y</b><b>p</b><b>e</b><b>s</b> of the
                    <b>C</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b> table in the OVN_Southbound database.
 
             <b>p</b><b>r</b><b>i</b><b>v</b><b>a</b><b>t</b><b>e</b><b>_</b><b>k</b><b>e</b><b>y</b>, <b>c</b><b>e</b><b>r</b><b>t</b><b>i</b><b>f</b><b>i</b><b>c</b><b>a</b><b>t</b><b>e</b>, <b>c</b><b>a</b><b>_</b><b>c</b><b>e</b><b>r</b><b>t</b>, and <b>b</b><b>o</b><b>o</b><b>t</b><b>s</b><b>t</b><b>r</b><b>a</b><b>p</b><b>_</b><b>c</b><b>a</b><b>_</b><b>c</b><b>e</b><b>r</b><b>t</b> from <b>S</b><b>S</b><b>L</b>
             table
-                   These  values provide the SSL/TLS configuration used for con‐
+                   These values provide the SSL/TLS configuration used for  con‐
                    necting to the OVN southbound database server when an SSL/TLS
-                   connection type is  configured  via  <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>r</b><b>e</b><b>m</b><b>o</b><b>t</b><b>e</b>.
+                   connection  type  is  configured via <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>r</b><b>e</b><b>m</b><b>o</b><b>t</b><b>e</b>.
                    Note that this SSL/TLS configuration can also be provided via
                    command-line options, the configuration in the database takes
                    precedence if both are present.
 
 <b>O</b><b>P</b><b>E</b><b>N</b> <b>V</b><b>S</b><b>W</b><b>I</b><b>T</b><b>C</b><b>H</b> <b>D</b><b>A</b><b>T</b><b>A</b><b>B</b><b>A</b><b>S</b><b>E</b> <b>U</b><b>S</b><b>A</b><b>G</b><b>E</b>
      <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> uses a number of <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b> keys in the Open vSwitch data‐
-     base  to  keep  track  of ports and interfaces. For proper operation, users
+     base to keep track of ports and interfaces.  For  proper  operation,  users
      should not change or clear these keys:
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>-</b><b>i</b><b>d</b> in the <b>P</b><b>o</b><b>r</b><b>t</b> table
-                   The presence of this key identifies a tunnel port within  the
-                   integration  bridge as one created by <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> to reach
-                   a remote chassis. Its value is the chassis ID of  the  remote
+                   The  presence of this key identifies a tunnel port within the
+                   integration bridge as one created by <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> to  reach
+                   a  remote  chassis. Its value is the chassis ID of the remote
                    chassis.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>c</b><b>t</b><b>-</b><b>z</b><b>o</b><b>n</b><b>e</b><b>-</b><b>r</b><b>a</b><b>n</b><b>g</b><b>e</b> in the <b>O</b><b>p</b><b>e</b><b>n</b><b>_</b><b>v</b><b>S</b><b>w</b><b>i</b><b>t</b><b>c</b><b>h</b> table
-                   The  presence  of  this  key identifies a minimum and maximum
+                   The presence of this key identifies  a  minimum  and  maximum
                    values for ct-zone ids dynamically selected by ovn-controller
-                   (boundaries are included in the range). Minimum  value  is  1
+                   (boundaries  are  included  in the range). Minimum value is 1
                    while maximum value is 65535.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>c</b><b>t</b><b>-</b><b>z</b><b>o</b><b>n</b><b>e</b><b>-</b><b>*</b> in the <b>B</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b> table
-                   Logical  ports  and gateway routers are assigned a connection
-                   tracking zone by <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  for  stateful  services.  To
-                   keep  state across restarts of <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>, these keys are
-                   stored in the integration bridge’s  Bridge  table.  The  name
-                   contains  a  prefix  of  <b>c</b><b>t</b><b>-</b><b>z</b><b>o</b><b>n</b><b>e</b><b>-</b> followed by the name of the
+                   Logical ports and gateway routers are assigned  a  connection
+                   tracking  zone  by  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  for stateful services. To
+                   keep state across restarts of <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>, these keys  are
+                   stored  in  the  integration  bridge’s Bridge table. The name
+                   contains a prefix of <b>c</b><b>t</b><b>-</b><b>z</b><b>o</b><b>n</b><b>e</b><b>-</b> followed by  the  name  of  the
                    logical port or gateway router’s zone key. The value for this
                    key identifies the zone used for this port.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>n</b><b>e</b><b>t</b><b>-</b><b>p</b><b>o</b><b>r</b><b>t</b> in the <b>P</b><b>o</b><b>r</b><b>t</b> table
-                   The presence of this key identifies a patch port as one  cre‐
-                   ated  by <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> to connect the integration bridge and
-                   another bridge to implement  a  <b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>n</b><b>e</b><b>t</b>  logical  port.  Its
+                   The  presence of this key identifies a patch port as one cre‐
+                   ated by <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> to connect the integration bridge  and
+                   another  bridge  to  implement  a  <b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>n</b><b>e</b><b>t</b> logical port. Its
                    value is the name of the logical port with <b>t</b><b>y</b><b>p</b><b>e</b> set to <b>l</b><b>o</b><b>c</b><b>a</b><b>l</b>‐‐
-                   <b>n</b><b>e</b><b>t</b>     that     the     port    implements.    See    <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b>‐‐
+                   <b>n</b><b>e</b><b>t</b>    that    the    port     implements.     See     <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b>‐‐
                    <b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>b</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b><b>-</b><b>m</b><b>a</b><b>p</b><b>p</b><b>i</b><b>n</b><b>g</b><b>s</b>, above, for more information.
 
-                   Each <b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>n</b><b>e</b><b>t</b> logical port is implemented as a pair of  patch
-                   ports,  one  in  the  integration  bridge, one in a different
+                   Each  <b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>n</b><b>e</b><b>t</b> logical port is implemented as a pair of patch
+                   ports, one in the integration  bridge,  one  in  a  different
                    bridge, with the same <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>n</b><b>e</b><b>t</b><b>-</b><b>p</b><b>o</b><b>r</b><b>t</b> value.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>l</b><b>2</b><b>g</b><b>a</b><b>t</b><b>e</b><b>w</b><b>a</b><b>y</b><b>-</b><b>p</b><b>o</b><b>r</b><b>t</b> in the <b>P</b><b>o</b><b>r</b><b>t</b> table
-                   The presence of this key identifies a patch port as one  cre‐
-                   ated  by <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> to connect the integration bridge and
-                   another bridge to implement a  <b>l</b><b>2</b><b>g</b><b>a</b><b>t</b><b>e</b><b>w</b><b>a</b><b>y</b>  logical  port.  Its
-                   value  is  the  name  of  the  logical  port with <b>t</b><b>y</b><b>p</b><b>e</b> set to
-                   <b>l</b><b>2</b><b>g</b><b>a</b><b>t</b><b>e</b><b>w</b><b>a</b><b>y</b>   that   the   port    implements.    See    <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b>‐‐
+                   The  presence of this key identifies a patch port as one cre‐
+                   ated by <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> to connect the integration bridge  and
+                   another  bridge  to  implement  a <b>l</b><b>2</b><b>g</b><b>a</b><b>t</b><b>e</b><b>w</b><b>a</b><b>y</b> logical port. Its
+                   value is the name of  the  logical  port  with  <b>t</b><b>y</b><b>p</b><b>e</b>  set  to
+                   <b>l</b><b>2</b><b>g</b><b>a</b><b>t</b><b>e</b><b>w</b><b>a</b><b>y</b>    that    the    port   implements.   See   <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b>‐‐
                    <b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>b</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b><b>-</b><b>m</b><b>a</b><b>p</b><b>p</b><b>i</b><b>n</b><b>g</b><b>s</b>, above, for more information.
 
                    Each <b>l</b><b>2</b><b>g</b><b>a</b><b>t</b><b>e</b><b>w</b><b>a</b><b>y</b> logical port is implemented as a pair of patch
-                   ports,  one  in  the  integration  bridge, one in a different
+                   ports, one in the integration  bridge,  one  in  a  different
                    bridge, with the same <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>l</b><b>2</b><b>g</b><b>a</b><b>t</b><b>e</b><b>w</b><b>a</b><b>y</b><b>-</b><b>p</b><b>o</b><b>r</b><b>t</b> value.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>l</b><b>3</b><b>g</b><b>a</b><b>t</b><b>e</b><b>w</b><b>a</b><b>y</b><b>-</b><b>p</b><b>o</b><b>r</b><b>t</b> in the <b>P</b><b>o</b><b>r</b><b>t</b> table
-                   Older versions of  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  used  this  key  on  patch
+                   Older  versions  of  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  used  this  key on patch
                    ports. Current versions do not create or use such ports. Dur‐
                    ing normal operation after the startup delay, they remove ob‐
-                   solete  patch-port  pairs discovered through a port with this
+                   solete patch-port pairs discovered through a port  with  this
                    key on the integration bridge.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>l</b><b>o</b><b>g</b><b>i</b><b>c</b><b>a</b><b>l</b><b>-</b><b>p</b><b>a</b><b>t</b><b>c</b><b>h</b><b>-</b><b>p</b><b>o</b><b>r</b><b>t</b> in the <b>P</b><b>o</b><b>r</b><b>t</b> table
-                   Older versions of  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  used  this  key  on  patch
+                   Older  versions  of  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  used  this  key on patch
                    ports. Current versions do not create or use such ports. Dur‐
                    ing normal operation after the startup delay, they remove ob‐
-                   solete  patch-port  pairs discovered through a port with this
+                   solete patch-port pairs discovered through a port  with  this
                    key on the integration bridge.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>s</b><b>t</b><b>a</b><b>r</b><b>t</b><b>u</b><b>p</b><b>-</b><b>t</b><b>s</b> in the <b>B</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b> table
-                   This key represents the timestamp (in milliseconds) at  which
+                   This  key represents the timestamp (in milliseconds) at which
                    <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> process was started.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b><b>-</b><b>c</b><b>f</b><b>g</b> in the <b>B</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b> table
-                   This    key    represents    the    last   known   <b>O</b><b>V</b><b>N</b><b>_</b><b>S</b><b>o</b><b>u</b><b>t</b><b>h</b>‐‐
-                   <b>b</b><b>o</b><b>u</b><b>n</b><b>d</b><b>.</b><b>S</b><b>B</b><b>_</b><b>G</b><b>l</b><b>o</b><b>b</b><b>a</b><b>l</b><b>.</b><b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b> value for which all  flows  have  been
+                   This   key   represents    the    last    known    <b>O</b><b>V</b><b>N</b><b>_</b><b>S</b><b>o</b><b>u</b><b>t</b><b>h</b>‐‐
+                   <b>b</b><b>o</b><b>u</b><b>n</b><b>d</b><b>.</b><b>S</b><b>B</b><b>_</b><b>G</b><b>l</b><b>o</b><b>b</b><b>a</b><b>l</b><b>.</b><b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b>  value  for  which all flows have been
                    successfully installed in OVS.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b><b>-</b><b>c</b><b>f</b><b>g</b><b>-</b><b>t</b><b>s</b> in the <b>B</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b> table
-                   This  key  represents  the timestamp (in milliseconds) of the
-                   last known <b>O</b><b>V</b><b>N</b><b>_</b><b>S</b><b>o</b><b>u</b><b>t</b><b>h</b><b>b</b><b>o</b><b>u</b><b>n</b><b>d</b><b>.</b><b>S</b><b>B</b><b>_</b><b>G</b><b>l</b><b>o</b><b>b</b><b>a</b><b>l</b><b>.</b><b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b>  value  for  which
+                   This key represents the timestamp (in  milliseconds)  of  the
+                   last  known  <b>O</b><b>V</b><b>N</b><b>_</b><b>S</b><b>o</b><b>u</b><b>t</b><b>h</b><b>b</b><b>o</b><b>u</b><b>n</b><b>d</b><b>.</b><b>S</b><b>B</b><b>_</b><b>G</b><b>l</b><b>o</b><b>b</b><b>a</b><b>l</b><b>.</b><b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b>  value for which
                    all flows have been successfully installed in OVS.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b><b>-</b><b>c</b><b>f</b><b>g</b><b>-</b><b>s</b><b>b</b><b>-</b><b>t</b><b>s</b> in the <b>B</b><b>r</b><b>i</b><b>d</b><b>g</b><b>e</b> table
-                   This     key     records     the    value    of    <b>O</b><b>V</b><b>N</b><b>_</b><b>S</b><b>o</b><b>u</b><b>t</b><b>h</b>‐‐
+                   This    key    records    the     value     of     <b>O</b><b>V</b><b>N</b><b>_</b><b>S</b><b>o</b><b>u</b><b>t</b><b>h</b>‐‐
                    <b>b</b><b>o</b><b>u</b><b>n</b><b>d</b><b>.</b><b>S</b><b>B</b><b>_</b><b>G</b><b>l</b><b>o</b><b>b</b><b>a</b><b>l</b><b>.</b><b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b><b>_</b><b>t</b><b>i</b><b>m</b><b>e</b><b>s</b><b>t</b><b>a</b><b>m</b><b>p</b>  that  corresponded  to  the
-                   <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b><b>-</b><b>c</b><b>f</b><b>g</b>  generation for which all flows have been success‐
-                   fully installed in OVS. It is the wall-clock  time  (in  mil‐
-                   liseconds  since  the  Unix  epoch) at which <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>o</b><b>r</b><b>t</b><b>h</b><b>d</b> wrote
-                   that <b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b> value to the Southbound database. The  difference
-                   between  this timestamp and <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b><b>-</b><b>c</b><b>f</b><b>g</b><b>-</b><b>t</b><b>s</b> gives the per-chas‐
-                   sis end-to-end propagation  latency  for  that  configuration
-                   generation.  The key is absent when no timestamp is available
-                   (e.g. when <b>N</b><b>B</b><b>_</b><b>G</b><b>l</b><b>o</b><b>b</b><b>a</b><b>l</b><b>.</b><b>o</b><b>p</b><b>t</b><b>i</b><b>o</b><b>n</b><b>s</b><b>:</b><b>e</b><b>n</b><b>a</b><b>b</b><b>l</b><b>e</b><b>_</b><b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>_</b><b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b><b>_</b><b>u</b><b>p</b><b>d</b><b>a</b><b>t</b><b>e</b>  is
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b><b>-</b><b>c</b><b>f</b><b>g</b> generation for which all flows have been  success‐
+                   fully  installed  in  OVS. It is the wall-clock time (in mil‐
+                   liseconds since the Unix epoch)  at  which  <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>o</b><b>r</b><b>t</b><b>h</b><b>d</b>  wrote
+                   that  <b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b> value to the Southbound database. The difference
+                   between this timestamp and <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b><b>-</b><b>c</b><b>f</b><b>g</b><b>-</b><b>t</b><b>s</b> gives the  per-chas‐
+                   sis  end-to-end  propagation  latency  for that configuration
+                   generation. The key is absent when no timestamp is  available
+                   (e.g.  when <b>N</b><b>B</b><b>_</b><b>G</b><b>l</b><b>o</b><b>b</b><b>a</b><b>l</b><b>.</b><b>o</b><b>p</b><b>t</b><b>i</b><b>o</b><b>n</b><b>s</b><b>:</b><b>e</b><b>n</b><b>a</b><b>b</b><b>l</b><b>e</b><b>_</b><b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>_</b><b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b><b>_</b><b>u</b><b>p</b><b>d</b><b>a</b><b>t</b><b>e</b> is
                    <b>f</b><b>a</b><b>l</b><b>s</b><b>e</b>).
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>i</b><b>n</b><b>s</b><b>t</b><b>a</b><b>l</b><b>l</b><b>e</b><b>d</b> and <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>i</b><b>n</b><b>s</b><b>t</b><b>a</b><b>l</b><b>l</b><b>e</b><b>d</b><b>-</b><b>t</b><b>s</b> in the
             <b>I</b><b>n</b><b>t</b><b>e</b><b>r</b><b>f</b><b>a</b><b>c</b><b>e</b> table
-                   This  key  is set after all openflow operations corresponding
-                   to the OVS interface have been processed by ovs-vswitchd.  At
-                   the  same  time a timestamp, in milliseconds since the epoch,
+                   This key is set after all openflow  operations  corresponding
+                   to  the OVS interface have been processed by ovs-vswitchd. At
+                   the same time a timestamp, in milliseconds since  the  epoch,
                    is stored in <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>i</b><b>n</b><b>s</b><b>t</b><b>a</b><b>l</b><b>l</b><b>e</b><b>d</b><b>-</b><b>t</b><b>s</b>.
 
             <b>e</b><b>x</b><b>t</b><b>e</b><b>r</b><b>n</b><b>a</b><b>l</b><b>_</b><b>i</b><b>d</b><b>s</b><b>:</b><b>o</b><b>v</b><b>n</b><b>-</b><b>e</b><b>v</b><b>p</b><b>n</b><b>-</b><b>t</b><b>u</b><b>n</b><b>n</b><b>e</b><b>l</b> in the <b>P</b><b>o</b><b>r</b><b>t</b> and <b>I</b><b>n</b><b>t</b><b>e</b><b>r</b><b>f</b><b>a</b><b>c</b><b>e</b> table
-                   Presence of this key indicates that  the  <b>P</b><b>o</b><b>r</b><b>t</b><b>/</b><b>I</b><b>n</b><b>t</b><b>e</b><b>r</b><b>f</b><b>a</b><b>c</b><b>e</b>  was
-                   created  by ovn-controller to be used as tunnel port for EVPN
+                   Presence  of  this  key indicates that the <b>P</b><b>o</b><b>r</b><b>t</b><b>/</b><b>I</b><b>n</b><b>t</b><b>e</b><b>r</b><b>f</b><b>a</b><b>c</b><b>e</b> was
+                   created by ovn-controller to be used as tunnel port for  EVPN
                    traffic.
 
 <b>O</b><b>V</b><b>N</b> <b>S</b><b>O</b><b>U</b><b>T</b><b>H</b><b>B</b><b>O</b><b>U</b><b>N</b><b>D</b> <b>D</b><b>A</b><b>T</b><b>A</b><b>B</b><b>A</b><b>S</b><b>E</b> <b>U</b><b>S</b><b>A</b><b>G</b><b>E</b>
-     <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> reads from much of the <b>O</b><b>V</b><b>N</b><b>_</b><b>S</b><b>o</b><b>u</b><b>t</b><b>h</b><b>b</b><b>o</b><b>u</b><b>n</b><b>d</b> database to guide  its
+     <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  reads from much of the <b>O</b><b>V</b><b>N</b><b>_</b><b>S</b><b>o</b><b>u</b><b>t</b><b>h</b><b>b</b><b>o</b><b>u</b><b>n</b><b>d</b> database to guide its
      operation. <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> also writes to the following tables:
 
             <b>C</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b>
-                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  creates and maintains the row that represents
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> creates and maintains the row that  represents
                    its chassis. It writes the <b>n</b><b>a</b><b>m</b><b>e</b>, <b>h</b><b>o</b><b>s</b><b>t</b><b>n</b><b>a</b><b>m</b><b>e</b>, <b>e</b><b>n</b><b>c</b><b>a</b><b>p</b><b>s</b>, <b>o</b><b>t</b><b>h</b><b>e</b><b>r</b><b>_</b><b>c</b><b>o</b><b>n</b>‐‐
-                   <b>f</b><b>i</b><b>g</b>, and <b>t</b><b>r</b><b>a</b><b>n</b><b>s</b><b>p</b><b>o</b><b>r</b><b>t</b><b>_</b><b>z</b><b>o</b><b>n</b><b>e</b><b>s</b> columns. It removes the  row  during
+                   <b>f</b><b>i</b><b>g</b>,  and  <b>t</b><b>r</b><b>a</b><b>n</b><b>s</b><b>p</b><b>o</b><b>r</b><b>t</b><b>_</b><b>z</b><b>o</b><b>n</b><b>e</b><b>s</b> columns. It removes the row during
                    exit cleanup.
 
             <b>C</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>_</b><b>P</b><b>r</b><b>i</b><b>v</b><b>a</b><b>t</b><b>e</b>
-                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  creates and maintains the private row for its
-                   chassis.  It  writes   the   <b>n</b><b>a</b><b>m</b><b>e</b>,   <b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b>,   <b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b>,   and
-                   <b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b><b>_</b><b>t</b><b>i</b><b>m</b><b>e</b><b>s</b><b>t</b><b>a</b><b>m</b><b>p</b>  columns.  It  removes  the  row during exit
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> creates and maintains the private row for  its
+                   chassis.   It   writes   the   <b>n</b><b>a</b><b>m</b><b>e</b>,   <b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b>,  <b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b>,  and
+                   <b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b><b>_</b><b>t</b><b>i</b><b>m</b><b>e</b><b>s</b><b>t</b><b>a</b><b>m</b><b>p</b> columns. It  removes  the  row  during  exit
                    cleanup.
 
-            <b>E</b><b>n</b><b>c</b><b>a</b><b>p</b>  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> creates and maintains rows for the tunnel  en‐
-                   capsulations  by  which its chassis can be reached. It writes
-                   the <b>t</b><b>y</b><b>p</b><b>e</b>, <b>i</b><b>p</b>, <b>o</b><b>p</b><b>t</b><b>i</b><b>o</b><b>n</b><b>s</b>, and <b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>_</b><b>n</b><b>a</b><b>m</b><b>e</b> columns.  These  non-
-                   root  rows  are  removed with their owning <b>C</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b> row during
+            <b>E</b><b>n</b><b>c</b><b>a</b><b>p</b>  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  creates and maintains rows for the tunnel en‐
+                   capsulations by which its chassis can be reached.  It  writes
+                   the  <b>t</b><b>y</b><b>p</b><b>e</b>,  <b>i</b><b>p</b>, <b>o</b><b>p</b><b>t</b><b>i</b><b>o</b><b>n</b><b>s</b>, and <b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>_</b><b>n</b><b>a</b><b>m</b><b>e</b> columns. These non-
+                   root rows are removed with their owning  <b>C</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b>  row  during
                    exit cleanup.
 
             <b>P</b><b>o</b><b>r</b><b>t</b><b>_</b><b>B</b><b>i</b><b>n</b><b>d</b><b>i</b><b>n</b><b>g</b>
-                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> claims and releases logical ports by  updating
-                   the  <b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b>  and <b>a</b><b>d</b><b>d</b><b>i</b><b>t</b><b>i</b><b>o</b><b>n</b><b>a</b><b>l</b><b>_</b><b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b> columns. It also updates
-                   the <b>u</b><b>p</b>, <b>e</b><b>n</b><b>c</b><b>a</b><b>p</b>, <b>a</b><b>d</b><b>d</b><b>i</b><b>t</b><b>i</b><b>o</b><b>n</b><b>a</b><b>l</b><b>_</b><b>e</b><b>n</b><b>c</b><b>a</b><b>p</b>, <b>v</b><b>i</b><b>r</b><b>t</b><b>u</b><b>a</b><b>l</b><b>_</b><b>p</b><b>a</b><b>r</b><b>e</b><b>n</b><b>t</b>, and  <b>o</b><b>p</b><b>t</b><b>i</b><b>o</b><b>n</b><b>s</b>
-                   columns  when  required  by  the corresponding port behavior.
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  claims and releases logical ports by updating
+                   the <b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b> and <b>a</b><b>d</b><b>d</b><b>i</b><b>t</b><b>i</b><b>o</b><b>n</b><b>a</b><b>l</b><b>_</b><b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b> columns. It  also  updates
+                   the  <b>u</b><b>p</b>, <b>e</b><b>n</b><b>c</b><b>a</b><b>p</b>, <b>a</b><b>d</b><b>d</b><b>i</b><b>t</b><b>i</b><b>o</b><b>n</b><b>a</b><b>l</b><b>_</b><b>e</b><b>n</b><b>c</b><b>a</b><b>p</b>, <b>v</b><b>i</b><b>r</b><b>t</b><b>u</b><b>a</b><b>l</b><b>_</b><b>p</b><b>a</b><b>r</b><b>e</b><b>n</b><b>t</b>, and <b>o</b><b>p</b><b>t</b><b>i</b><b>o</b><b>n</b><b>s</b>
+                   columns when required by  the  corresponding  port  behavior.
                    Exit cleanup releases bindings owned by this chassis.
 
             <b>M</b><b>A</b><b>C</b><b>_</b><b>B</b><b>i</b><b>n</b><b>d</b><b>i</b><b>n</b><b>g</b>
-                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> creates and  updates  rows  as  instructed  by
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  creates  and  updates  rows  as instructed by
                    <b>p</b><b>u</b><b>t</b><b>_</b><b>a</b><b>r</b><b>p</b> and <b>p</b><b>u</b><b>t</b><b>_</b><b>n</b><b>d</b> logical actions, while simulating GARPs on
                    peer router datapaths, and when synchronizing EVPN neighbors.
-                   It  also  refreshes timestamps for active bindings. It writes
-                   the <b>l</b><b>o</b><b>g</b><b>i</b><b>c</b><b>a</b><b>l</b><b>_</b><b>p</b><b>o</b><b>r</b><b>t</b>, <b>i</b><b>p</b>, <b>m</b><b>a</b><b>c</b>, <b>d</b><b>a</b><b>t</b><b>a</b><b>p</b><b>a</b><b>t</b><b>h</b>, and  <b>t</b><b>i</b><b>m</b><b>e</b><b>s</b><b>t</b><b>a</b><b>m</b><b>p</b>  columns.
-                   These  changes persist beyond the lifetime of <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>,
-                   except that EVPN-synchronized rows  are  removed  when  their
+                   It also refreshes timestamps for active bindings.  It  writes
+                   the  <b>l</b><b>o</b><b>g</b><b>i</b><b>c</b><b>a</b><b>l</b><b>_</b><b>p</b><b>o</b><b>r</b><b>t</b>,  <b>i</b><b>p</b>, <b>m</b><b>a</b><b>c</b>, <b>d</b><b>a</b><b>t</b><b>a</b><b>p</b><b>a</b><b>t</b><b>h</b>, and <b>t</b><b>i</b><b>m</b><b>e</b><b>s</b><b>t</b><b>a</b><b>m</b><b>p</b> columns.
+                   These changes persist beyond the lifetime of  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>,
+                   except  that  EVPN-synchronized  rows  are removed when their
                    corresponding neighbors become stale.
 
             <b>C</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b><b>_</b><b>E</b><b>v</b><b>e</b><b>n</b><b>t</b>
-                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  inserts  events  generated  by controller ac‐
-                   tions. It writes the  <b>e</b><b>v</b><b>e</b><b>n</b><b>t</b><b>_</b><b>t</b><b>y</b><b>p</b><b>e</b>,  <b>e</b><b>v</b><b>e</b><b>n</b><b>t</b><b>_</b><b>i</b><b>n</b><b>f</b><b>o</b>,  <b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b>,  and
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> inserts events  generated  by  controller  ac‐
+                   tions.  It  writes  the  <b>e</b><b>v</b><b>e</b><b>n</b><b>t</b><b>_</b><b>t</b><b>y</b><b>p</b><b>e</b>, <b>e</b><b>v</b><b>e</b><b>n</b><b>t</b><b>_</b><b>i</b><b>n</b><b>f</b><b>o</b>, <b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b>, and
                    <b>s</b><b>e</b><b>q</b><b>_</b><b>n</b><b>u</b><b>m</b> columns.
 
             <b>I</b><b>G</b><b>M</b><b>P</b><b>_</b><b>G</b><b>r</b><b>o</b><b>u</b><b>p</b>
-                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  creates, updates, and removes rows for multi‐
-                   cast groups learned on its chassis. It  writes  the  <b>a</b><b>d</b><b>d</b><b>r</b><b>e</b><b>s</b><b>s</b>,
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> creates, updates, and removes rows for  multi‐
+                   cast  groups  learned  on its chassis. It writes the <b>a</b><b>d</b><b>d</b><b>r</b><b>e</b><b>s</b><b>s</b>,
                    <b>p</b><b>r</b><b>o</b><b>t</b><b>o</b><b>c</b><b>o</b><b>l</b>, <b>d</b><b>a</b><b>t</b><b>a</b><b>p</b><b>a</b><b>t</b><b>h</b>, <b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b>, <b>p</b><b>o</b><b>r</b><b>t</b><b>s</b>, and <b>c</b><b>h</b><b>a</b><b>s</b><b>s</b><b>i</b><b>s</b><b>_</b><b>n</b><b>a</b><b>m</b><b>e</b> columns.
                    It removes rows owned by this chassis during exit cleanup.
 
             <b>S</b><b>e</b><b>r</b><b>v</b><b>i</b><b>c</b><b>e</b><b>_</b><b>M</b><b>o</b><b>n</b><b>i</b><b>t</b><b>o</b><b>r</b>
-                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  writes  the  <b>s</b><b>t</b><b>a</b><b>t</b><b>u</b><b>s</b> column with the result of
-                   each service health check. See <b>o</b><b>v</b><b>n</b><b>-</b><b>s</b><b>b</b>(5) for the status  val‐
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> writes the <b>s</b><b>t</b><b>a</b><b>t</b><b>u</b><b>s</b> column with  the  result  of
+                   each  service health check. See <b>o</b><b>v</b><b>n</b><b>-</b><b>s</b><b>b</b>(5) for the status val‐
                    ues.
 
-            <b>B</b><b>F</b><b>D</b>    <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  writes  the  <b>s</b><b>t</b><b>a</b><b>t</b><b>u</b><b>s</b>  column  as  BFD sessions
+            <b>B</b><b>F</b><b>D</b>    <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> writes  the  <b>s</b><b>t</b><b>a</b><b>t</b><b>u</b><b>s</b>  column  as  BFD  sessions
                    change state. See <b>o</b><b>v</b><b>n</b><b>-</b><b>s</b><b>b</b>(5) for the state values.
 
-            <b>F</b><b>D</b><b>B</b>    <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> creates and updates  forwarding  database  en‐
-                   tries  as  instructed  by the <b>p</b><b>u</b><b>t</b><b>_</b><b>f</b><b>d</b><b>b</b> logical action. It also
-                   refreshes timestamps for active entries. It writes  the  <b>m</b><b>a</b><b>c</b>,
+            <b>F</b><b>D</b><b>B</b>    <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  creates  and  updates forwarding database en‐
+                   tries as instructed by the <b>p</b><b>u</b><b>t</b><b>_</b><b>f</b><b>d</b><b>b</b> logical  action.  It  also
+                   refreshes  timestamps  for active entries. It writes the <b>m</b><b>a</b><b>c</b>,
                    <b>d</b><b>p</b><b>_</b><b>k</b><b>e</b><b>y</b>, <b>p</b><b>o</b><b>r</b><b>t</b><b>_</b><b>k</b><b>e</b><b>y</b>, and <b>t</b><b>i</b><b>m</b><b>e</b><b>s</b><b>t</b><b>a</b><b>m</b><b>p</b> columns.
 
             <b>L</b><b>e</b><b>a</b><b>r</b><b>n</b><b>e</b><b>d</b><b>_</b><b>R</b><b>o</b><b>u</b><b>t</b><b>e</b>
-                   When   built   with  Linux  Netlink  support  (<b>H</b><b>A</b><b>V</b><b>E</b><b>_</b><b>N</b><b>E</b><b>T</b><b>L</b><b>I</b><b>N</b><b>K</b>),
-                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> synchronizes  routes  learned  from  the  host
-                   routing  table.  It  creates  and removes rows and writes the
+                   When  built  with  Linux  Netlink   support   (<b>H</b><b>A</b><b>V</b><b>E</b><b>_</b><b>N</b><b>E</b><b>T</b><b>L</b><b>I</b><b>N</b><b>K</b>),
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  synchronizes  routes  learned  from  the host
+                   routing table. It creates and removes  rows  and  writes  the
                    <b>d</b><b>a</b><b>t</b><b>a</b><b>p</b><b>a</b><b>t</b><b>h</b>, <b>l</b><b>o</b><b>g</b><b>i</b><b>c</b><b>a</b><b>l</b><b>_</b><b>p</b><b>o</b><b>r</b><b>t</b>, <b>i</b><b>p</b><b>_</b><b>p</b><b>r</b><b>e</b><b>f</b><b>i</b><b>x</b>, and <b>n</b><b>e</b><b>x</b><b>t</b><b>h</b><b>o</b><b>p</b> columns.
 
 <b>R</b><b>U</b><b>N</b><b>T</b><b>I</b><b>M</b><b>E</b> <b>M</b><b>A</b><b>N</b><b>A</b><b>G</b><b>E</b><b>M</b><b>E</b><b>N</b><b>T</b> <b>C</b><b>O</b><b>M</b><b>M</b><b>A</b><b>N</b><b>D</b><b>S</b>
-     <b>o</b><b>v</b><b>n</b><b>-</b><b>a</b><b>p</b><b>p</b><b>c</b><b>t</b><b>l</b> can send commands to a running <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> process. The  fol‐
+     <b>o</b><b>v</b><b>n</b><b>-</b><b>a</b><b>p</b><b>p</b><b>c</b><b>t</b><b>l</b>  can send commands to a running <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> process. The fol‐
      lowing list describes commands specific to <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> and its incremen‐
-     tal  processing  engine.  Shared OVS libraries can register additional com‐
-     mands; use <b>o</b><b>v</b><b>n</b><b>-</b><b>a</b><b>p</b><b>p</b><b>c</b><b>t</b><b>l</b> <b>-</b><b>t</b> <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> <b>l</b><b>i</b><b>s</b><b>t</b><b>-</b><b>c</b><b>o</b><b>m</b><b>m</b><b>a</b><b>n</b><b>d</b><b>s</b> to list the  commands
+     tal processing engine. Shared OVS libraries can  register  additional  com‐
+     mands;  use <b>o</b><b>v</b><b>n</b><b>-</b><b>a</b><b>p</b><b>p</b><b>c</b><b>t</b><b>l</b> <b>-</b><b>t</b> <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> <b>l</b><b>i</b><b>s</b><b>t</b><b>-</b><b>c</b><b>o</b><b>m</b><b>m</b><b>a</b><b>n</b><b>d</b><b>s</b> to list the commands
      available in a running process.
 
             <b>e</b><b>x</b><b>i</b><b>t</b> [<b>-</b><b>-</b><b>r</b><b>e</b><b>s</b><b>t</b><b>a</b><b>r</b><b>t</b>]
                    Causes   <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>   to   gracefully   terminate.   With
-                   <b>-</b><b>-</b><b>r</b><b>e</b><b>s</b><b>t</b><b>a</b><b>r</b><b>t</b>, it skips the database  cleanup  normally  done  on
+                   <b>-</b><b>-</b><b>r</b><b>e</b><b>s</b><b>t</b><b>a</b><b>r</b><b>t</b>,  it  skips  the  database cleanup normally done on
                    exit.
 
             <b>c</b><b>t</b><b>-</b><b>z</b><b>o</b><b>n</b><b>e</b><b>-</b><b>l</b><b>i</b><b>s</b><b>t</b>
-                   Lists  each  local  logical  port and its connection tracking
+                   Lists each local logical port  and  its  connection  tracking
                    zone.
 
             <b>e</b><b>v</b><b>p</b><b>n</b><b>/</b><b>r</b><b>e</b><b>m</b><b>o</b><b>t</b><b>e</b><b>-</b><b>v</b><b>t</b><b>e</b><b>p</b><b>-</b><b>l</b><b>i</b><b>s</b><b>t</b>
-                   Lists the remote EVPN VTEPs learned from  the  host  neighbor
-                   table,  including  their  IP  addresses, UDP ports, and VNIs.
-                   This command is registered in all builds, but  when  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b>‐‐
-                   <b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>    is    built    without   Linux   Netlink   support
+                   Lists  the  remote  EVPN VTEPs learned from the host neighbor
+                   table, including their IP addresses,  UDP  ports,  and  VNIs.
+                   This  command  is registered in all builds, but when <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b>‐‐
+                   <b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>   is   built   without    Linux    Netlink    support
                    (<b>H</b><b>A</b><b>V</b><b>E</b><b>_</b><b>N</b><b>E</b><b>T</b><b>L</b><b>I</b><b>N</b><b>K</b>), it does not send a reply and <b>o</b><b>v</b><b>n</b><b>-</b><b>a</b><b>p</b><b>p</b><b>c</b><b>t</b><b>l</b> waits
                    indefinitely by default.
 
             <b>e</b><b>v</b><b>p</b><b>n</b><b>/</b><b>v</b><b>t</b><b>e</b><b>p</b><b>-</b><b>a</b><b>r</b><b>p</b><b>-</b><b>l</b><b>i</b><b>s</b><b>t</b>
-                   Lists the EVPN ARP and IPv6 neighbor  entries  maintained  by
+                   Lists  the  EVPN  ARP and IPv6 neighbor entries maintained by
                    <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>.
 
             <b>e</b><b>v</b><b>p</b><b>n</b><b>/</b><b>v</b><b>t</b><b>e</b><b>p</b><b>-</b><b>b</b><b>i</b><b>n</b><b>d</b><b>i</b><b>n</b><b>g</b><b>-</b><b>l</b><b>i</b><b>s</b><b>t</b>
-                   Lists  the  bindings  between remote EVPN VTEPs and OVN data‐
+                   Lists the bindings between remote EVPN VTEPs  and  OVN  data‐
                    paths.
 
             <b>e</b><b>v</b><b>p</b><b>n</b><b>/</b><b>v</b><b>t</b><b>e</b><b>p</b><b>-</b><b>f</b><b>d</b><b>b</b><b>-</b><b>l</b><b>i</b><b>s</b><b>t</b>
-                   Lists the EVPN  forwarding  database  entries  maintained  by
+                   Lists  the  EVPN  forwarding  database  entries maintained by
                    <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>.
 
             <b>e</b><b>v</b><b>p</b><b>n</b><b>/</b><b>v</b><b>t</b><b>e</b><b>p</b><b>-</b><b>m</b><b>u</b><b>l</b><b>t</b><b>i</b><b>c</b><b>a</b><b>s</b><b>t</b><b>-</b><b>g</b><b>r</b><b>o</b><b>u</b><b>p</b><b>-</b><b>l</b><b>i</b><b>s</b><b>t</b>
-                   Lists  the  EVPN multicast groups and their remote VTEP bind‐
+                   Lists the EVPN multicast groups and their remote  VTEP  bind‐
                    ings.
 
             <b>m</b><b>e</b><b>t</b><b>e</b><b>r</b><b>-</b><b>t</b><b>a</b><b>b</b><b>l</b><b>e</b><b>-</b><b>l</b><b>i</b><b>s</b><b>t</b>
@@ -865,47 +907,47 @@
                    Lists each group table entry and its local group id.
 
             <b>i</b><b>n</b><b>j</b><b>e</b><b>c</b><b>t</b><b>-</b><b>p</b><b>k</b><b>t</b> <u>m</u><u>i</u><u>c</u><u>r</u><u>o</u><u>f</u><u>l</u><u>o</u><u>w</u>
-                   Injects <u>m</u><u>i</u><u>c</u><u>r</u><u>o</u><u>f</u><u>l</u><u>o</u><u>w</u> into the connected Open  vSwitch  instance.
-                   <u>m</u><u>i</u><u>c</u><u>r</u><u>o</u><u>f</u><u>l</u><u>o</u><u>w</u>  must contain an ingress logical port (<b>i</b><b>n</b><b>p</b><b>o</b><b>r</b><b>t</b> argu‐
+                   Injects  <u>m</u><u>i</u><u>c</u><u>r</u><u>o</u><u>f</u><u>l</u><u>o</u><u>w</u>  into the connected Open vSwitch instance.
+                   <u>m</u><u>i</u><u>c</u><u>r</u><u>o</u><u>f</u><u>l</u><u>o</u><u>w</u> must contain an ingress logical port (<b>i</b><b>n</b><b>p</b><b>o</b><b>r</b><b>t</b>  argu‐
                    ment) that is present on the Open vSwitch instance.
 
-                   The <u>m</u><u>i</u><u>c</u><u>r</u><u>o</u><u>f</u><u>l</u><u>o</u><u>w</u> argument describes the packet whose  forwarding
-                   is  to  be simulated, in the syntax of an OVN logical expres‐
-                   sion, as described in <b>o</b><b>v</b><b>n</b><b>-</b><b>s</b><b>b</b>(5), to express constraints.  The
+                   The  <u>m</u><u>i</u><u>c</u><u>r</u><u>o</u><u>f</u><u>l</u><u>o</u><u>w</u> argument describes the packet whose forwarding
+                   is to be simulated, in the syntax of an OVN  logical  expres‐
+                   sion,  as described in <b>o</b><b>v</b><b>n</b><b>-</b><b>s</b><b>b</b>(5), to express constraints. The
                    parser understands prerequisites; for example, if the expres‐
-                   sion  refers to <b>i</b><b>p</b><b>4</b><b>.</b><b>s</b><b>r</b><b>c</b>, there is no need to explicitly state
+                   sion refers to <b>i</b><b>p</b><b>4</b><b>.</b><b>s</b><b>r</b><b>c</b>, there is no need to explicitly  state
                    <b>i</b><b>p</b><b>4</b> or <b>e</b><b>t</b><b>h</b><b>.</b><b>t</b><b>y</b><b>p</b><b>e</b> <b>=</b><b>=</b> <b>0</b><b>x</b><b>8</b><b>0</b><b>0</b>.
 
             <b>c</b><b>o</b><b>n</b><b>n</b><b>e</b><b>c</b><b>t</b><b>i</b><b>o</b><b>n</b><b>-</b><b>s</b><b>t</b><b>a</b><b>t</b><b>u</b><b>s</b>
                    Show OVN SBDB connection status for the chassis.
 
             <b>r</b><b>e</b><b>c</b><b>o</b><b>m</b><b>p</b><b>u</b><b>t</b><b>e</b>
-                   Trigger a full compute iteration in <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>  based  on
-                   the  contents  of the Southbound database and local OVS data‐
-                   base. This command is  deprecated;  use  <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>r</b><b>e</b><b>c</b><b>o</b><b>m</b><b>p</b><b>u</b><b>t</b><b>e</b>
+                   Trigger  a  full compute iteration in <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> based on
+                   the contents of the Southbound database and local  OVS  data‐
+                   base.  This  command  is deprecated; use <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>r</b><b>e</b><b>c</b><b>o</b><b>m</b><b>p</b><b>u</b><b>t</b><b>e</b>
                    instead.
 
                    This command is intended to use only in the event of a bug in
-                   the  incremental processing engine in <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> to avoid
+                   the incremental processing engine in <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> to  avoid
                    inconsistent states. It should therefore be used with care as
                    full recomputes are cpu intensive.
 
             <b>s</b><b>b</b><b>-</b><b>c</b><b>l</b><b>u</b><b>s</b><b>t</b><b>e</b><b>r</b><b>-</b><b>s</b><b>t</b><b>a</b><b>t</b><b>e</b><b>-</b><b>r</b><b>e</b><b>s</b><b>e</b><b>t</b>
-                   Reset southbound database cluster status when  databases  are
+                   Reset  southbound  database cluster status when databases are
                    destroyed and rebuilt.
 
-                   If  all  databases in a clustered southbound database are re‐
-                   moved from disk, then the stored index of all databases  will
+                   If all databases in a clustered southbound database  are  re‐
+                   moved  from disk, then the stored index of all databases will
                    be reset to zero. This will cause ovn-controller to be unable
-                   to  read or write to the southbound database, because it will
-                   always detect the data as stale. In such  a  case,  run  this
-                   command  so that ovn-controller will reset its local index so
+                   to read or write to the southbound database, because it  will
+                   always  detect  the  data  as stale. In such a case, run this
+                   command so that ovn-controller will reset its local index  so
                    that it can interact with the southbound database again.
 
             <b>d</b><b>e</b><b>b</b><b>u</b><b>g</b><b>/</b><b>d</b><b>e</b><b>l</b><b>a</b><b>y</b><b>-</b><b>n</b><b>b</b><b>-</b><b>c</b><b>f</b><b>g</b><b>-</b><b>r</b><b>e</b><b>p</b><b>o</b><b>r</b><b>t</b> <u>s</u><u>e</u><u>c</u><u>o</u><u>n</u><u>d</u><u>s</u>
-                   This command is used to  delay  ovn-controller  updating  the
-                   <b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b>  back  to <b>O</b><b>V</b><b>N</b><b>_</b><b>S</b><b>o</b><b>u</b><b>t</b><b>h</b><b>b</b><b>o</b><b>u</b><b>n</b><b>d</b> database. This is useful when
-                   <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b><b>c</b><b>t</b><b>l</b> <b>-</b><b>-</b><b>w</b><b>a</b><b>i</b><b>t</b><b>=</b><b>h</b><b>v</b> is used to measure end-to-end latency  in
+                   This  command  is  used  to delay ovn-controller updating the
+                   <b>n</b><b>b</b><b>_</b><b>c</b><b>f</b><b>g</b> back to <b>O</b><b>V</b><b>N</b><b>_</b><b>S</b><b>o</b><b>u</b><b>t</b><b>h</b><b>b</b><b>o</b><b>u</b><b>n</b><b>d</b> database. This is  useful  when
+                   <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b><b>c</b><b>t</b><b>l</b>  <b>-</b><b>-</b><b>w</b><b>a</b><b>i</b><b>t</b><b>=</b><b>h</b><b>v</b> is used to measure end-to-end latency in
                    a large scale environment. See <b>o</b><b>v</b><b>n</b><b>-</b><b>n</b><b>b</b><b>c</b><b>t</b><b>l</b>(8) for more details.
 
             <b>d</b><b>e</b><b>b</b><b>u</b><b>g</b><b>/</b><b>d</b><b>u</b><b>m</b><b>p</b><b>-</b><b>l</b><b>f</b><b>l</b><b>o</b><b>w</b><b>-</b><b>c</b><b>o</b><b>n</b><b>j</b><b>-</b><b>i</b><b>d</b><b>s</b>
@@ -913,14 +955,14 @@
                    <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>.
 
             <b>d</b><b>e</b><b>b</b><b>u</b><b>g</b><b>/</b><b>d</b><b>u</b><b>m</b><b>p</b><b>-</b><b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>-</b><b>b</b><b>i</b><b>n</b><b>d</b><b>i</b><b>n</b><b>g</b><b>s</b>
-                   Dumps  the  local  logical  port  binding  data maintained by
+                   Dumps the local  logical  port  binding  data  maintained  by
                    <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>.
 
             <b>d</b><b>e</b><b>b</b><b>u</b><b>g</b><b>/</b><b>d</b><b>u</b><b>m</b><b>p</b><b>-</b><b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>-</b><b>d</b><b>a</b><b>t</b><b>a</b><b>p</b><b>a</b><b>t</b><b>h</b><b>s</b>
                    Dumps the local datapaths maintained by <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>.
 
             <b>d</b><b>e</b><b>b</b><b>u</b><b>g</b><b>/</b><b>d</b><b>u</b><b>m</b><b>p</b><b>-</b><b>l</b><b>o</b><b>c</b><b>a</b><b>l</b><b>-</b><b>t</b><b>e</b><b>m</b><b>p</b><b>l</b><b>a</b><b>t</b><b>e</b><b>-</b><b>v</b><b>a</b><b>r</b><b>s</b>
-                   Dumps the  chassis-local  template  variables  maintained  by
+                   Dumps  the  chassis-local  template  variables  maintained by
                    <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b>.
 
             <b>d</b><b>e</b><b>b</b><b>u</b><b>g</b><b>/</b><b>d</b><b>u</b><b>m</b><b>p</b><b>-</b><b>m</b><b>a</b><b>c</b><b>-</b><b>b</b><b>i</b><b>n</b><b>d</b><b>i</b><b>n</b><b>g</b><b>s</b>
@@ -933,9 +975,9 @@
                    Dumps the logical ports related to this chassis.
 
             <b>d</b><b>e</b><b>b</b><b>u</b><b>g</b><b>/</b><b>e</b><b>n</b><b>a</b><b>b</b><b>l</b><b>e</b><b>-</b><b>t</b><b>i</b><b>m</b><b>e</b><b>w</b><b>a</b><b>r</b><b>p</b>
-                   Enables  the  time-warp  facility and registers the <b>t</b><b>i</b><b>m</b><b>e</b><b>/</b><b>s</b><b>t</b><b>o</b><b>p</b>
-                   and <b>t</b><b>i</b><b>m</b><b>e</b><b>/</b><b>w</b><b>a</b><b>r</b><b>p</b> commands, which respectively stop  and  advance
-                   the  monotonic clock for debugging and testing time-based be‐
+                   Enables the time-warp facility and  registers  the  <b>t</b><b>i</b><b>m</b><b>e</b><b>/</b><b>s</b><b>t</b><b>o</b><b>p</b>
+                   and  <b>t</b><b>i</b><b>m</b><b>e</b><b>/</b><b>w</b><b>a</b><b>r</b><b>p</b>  commands, which respectively stop and advance
+                   the monotonic clock for debugging and testing time-based  be‐
                    havior.
 
             <b>d</b><b>e</b><b>b</b><b>u</b><b>g</b><b>/</b><b>p</b><b>a</b><b>u</b><b>s</b><b>e</b>
@@ -945,7 +987,7 @@
                    Resumes a processing loop paused by <b>d</b><b>e</b><b>b</b><b>u</b><b>g</b><b>/</b><b>p</b><b>a</b><b>u</b><b>s</b><b>e</b>.
 
             <b>d</b><b>e</b><b>b</b><b>u</b><b>g</b><b>/</b><b>s</b><b>t</b><b>a</b><b>t</b><b>u</b><b>s</b>
-                   Reports whether  the  main  processing  loop  is  running  or
+                   Reports  whether  the  main  processing  loop  is  running or
                    paused.
 
             <b>l</b><b>f</b><b>l</b><b>o</b><b>w</b><b>-</b><b>c</b><b>a</b><b>c</b><b>h</b><b>e</b><b>/</b><b>f</b><b>l</b><b>u</b><b>s</b><b>h</b>
@@ -956,18 +998,18 @@
                    cache type entry counts.
 
             <b>f</b><b>l</b><b>u</b><b>s</b><b>h</b><b>-</b><b>l</b><b>f</b><b>l</b><b>o</b><b>w</b><b>-</b><b>c</b><b>a</b><b>c</b><b>h</b><b>e</b>
-                   Flushes  the  logical flow cache. This command is deprecated;
+                   Flushes the logical flow cache. This command  is  deprecated;
                    use <b>l</b><b>f</b><b>l</b><b>o</b><b>w</b><b>-</b><b>c</b><b>a</b><b>c</b><b>h</b><b>e</b><b>/</b><b>f</b><b>l</b><b>u</b><b>s</b><b>h</b> instead.
 
             <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>l</b><b>i</b><b>s</b><b>t</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>s</b>
-                   Lists the names of the registered incremental processing  en‐
-                   gines.  The  other  <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b> commands accept <b>-</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>=</b><u>n</u><u>a</u><u>m</u><u>e</u>
-                   before their positional arguments. The selector  is  optional
-                   with  one registered engine and required with multiple regis‐
+                   Lists  the names of the registered incremental processing en‐
+                   gines. The other <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b>  commands  accept  <b>-</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>=</b><u>n</u><u>a</u><u>m</u><u>e</u>
+                   before  their  positional arguments. The selector is optional
+                   with one registered engine and required with multiple  regis‐
                    tered engines.
 
             <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>s</b><b>h</b><b>o</b><b>w</b><b>-</b><b>s</b><b>t</b><b>a</b><b>t</b><b>s</b>
-                   Displays the following <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> counters for  each  en‐
+                   Displays  the  following <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> counters for each en‐
                    gine node:
 
                    •      <b>r</b><b>e</b><b>c</b><b>o</b><b>m</b><b>p</b><b>u</b><b>t</b><b>e</b>
@@ -977,43 +1019,43 @@
                    •      <b>c</b><b>a</b><b>n</b><b>c</b><b>e</b><b>l</b>
 
             <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>s</b><b>h</b><b>o</b><b>w</b><b>-</b><b>s</b><b>t</b><b>a</b><b>t</b><b>s</b> <u>e</u><u>n</u><u>g</u><u>i</u><u>n</u><u>e</u><b>_</b><u>n</u><u>o</u><u>d</u><u>e</u><b>_</b><u>n</u><u>a</u><u>m</u><u>e</u> [<u>c</u><u>o</u><u>u</u><u>n</u><u>t</u><u>e</u><u>r</u><b>_</b><u>n</u><u>a</u><u>m</u><u>e</u>]
-                   Display  the  <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> engine counter(s) for the speci‐
-                   fied <u>e</u><u>n</u><u>g</u><u>i</u><u>n</u><u>e</u><b>_</b><u>n</u><u>o</u><u>d</u><u>e</u><b>_</b><u>n</u><u>a</u><u>m</u><u>e</u>. <u>c</u><u>o</u><u>u</u><u>n</u><u>t</u><u>e</u><u>r</u><b>_</b><u>n</u><u>a</u><u>m</u><u>e</u> is optional  and  can  be
+                   Display the <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> engine counter(s) for  the  speci‐
+                   fied  <u>e</u><u>n</u><u>g</u><u>i</u><u>n</u><u>e</u><b>_</b><u>n</u><u>o</u><u>d</u><u>e</u><b>_</b><u>n</u><u>a</u><u>m</u><u>e</u>.  <u>c</u><u>o</u><u>u</u><u>n</u><u>t</u><u>e</u><u>r</u><b>_</b><u>n</u><u>a</u><u>m</u><u>e</u>  is optional and can be
                    one of <b>r</b><b>e</b><b>c</b><b>o</b><b>m</b><b>p</b><b>u</b><b>t</b><b>e</b>, <b>c</b><b>o</b><b>m</b><b>p</b><b>u</b><b>t</b><b>e</b> or <b>c</b><b>a</b><b>n</b><b>c</b><b>e</b><b>l</b>.
 
             <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>c</b><b>l</b><b>e</b><b>a</b><b>r</b><b>-</b><b>s</b><b>t</b><b>a</b><b>t</b><b>s</b>
                    Reset <b>o</b><b>v</b><b>n</b><b>-</b><b>c</b><b>o</b><b>n</b><b>t</b><b>r</b><b>o</b><b>l</b><b>l</b><b>e</b><b>r</b> engine counters.
 
             <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>r</b><b>e</b><b>c</b><b>o</b><b>m</b><b>p</b><b>u</b><b>t</b><b>e</b>
-                   Triggers  a  full recompute of the incremental processing en‐
+                   Triggers a full recompute of the incremental  processing  en‐
                    gine on the next iteration.
 
             <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>c</b><b>o</b><b>m</b><b>p</b><b>u</b><b>t</b><b>e</b><b>-</b><b>l</b><b>o</b><b>g</b><b>-</b><b>t</b><b>i</b><b>m</b><b>e</b><b>o</b><b>u</b><b>t</b> <u>m</u><u>s</u><u>e</u><u>c</u><u>s</u>
-                   Sets the threshold in milliseconds that  determines  the  log
-                   severity  for  engine  recomputes and incremental change han‐
-                   dlers. Events taking more than <u>m</u><u>s</u><u>e</u><u>c</u><u>s</u> milliseconds are  logged
-                   at  <b>I</b><b>N</b><b>F</b><b>O</b>, subject to rate limiting; shorter events and events
-                   taking exactly <u>m</u><u>s</u><u>e</u><u>c</u><u>s</u> milliseconds are logged  at  <b>D</b><b>E</b><b>B</b><b>U</b><b>G</b>.  The
+                   Sets  the  threshold  in milliseconds that determines the log
+                   severity for engine recomputes and  incremental  change  han‐
+                   dlers.  Events taking more than <u>m</u><u>s</u><u>e</u><u>c</u><u>s</u> milliseconds are logged
+                   at <b>I</b><b>N</b><b>F</b><b>O</b>, subject to rate limiting; shorter events and  events
+                   taking  exactly  <u>m</u><u>s</u><u>e</u><u>c</u><u>s</u>  milliseconds are logged at <b>D</b><b>E</b><b>B</b><b>U</b><b>G</b>. The
                    default threshold is 500 milliseconds.
 
             <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>l</b><b>i</b><b>s</b><b>t</b><b>-</b><b>s</b><b>t</b><b>o</b><b>p</b><b>w</b><b>a</b><b>t</b><b>c</b><b>h</b><b>e</b><b>s</b> [<u>n</u><u>o</u><u>d</u><u>e</u>]
-                   Lists  the  engine  nodes  and their change handler names. If
+                   Lists the engine nodes and their  change  handler  names.  If
                    <u>n</u><u>o</u><u>d</u><u>e</u> is specified, only the handlers for that engine node are
                    listed.
 
             <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>e</b><b>n</b><b>a</b><b>b</b><b>l</b><b>e</b><b>-</b><b>s</b><b>t</b><b>o</b><b>p</b><b>w</b><b>a</b><b>t</b><b>c</b><b>h</b> [<u>n</u><u>o</u><u>d</u><u>e</u>]
-                   Enables the per-node and per-handler stopwatches in  the  in‐
-                   cremental  processing engine. If <u>n</u><u>o</u><u>d</u><u>e</u> is specified, only that
-                   node’s stopwatches are enabled; otherwise all nodes  are  af‐
+                   Enables  the  per-node and per-handler stopwatches in the in‐
+                   cremental processing engine. If <u>n</u><u>o</u><u>d</u><u>e</u> is specified, only  that
+                   node’s  stopwatches  are enabled; otherwise all nodes are af‐
                    fected. While enabled, every engine node recompute and change
-                   handler  invocation  is  timed  and the results can be viewed
-                   with the <b>s</b><b>t</b><b>o</b><b>p</b><b>w</b><b>a</b><b>t</b><b>c</b><b>h</b><b>/</b><b>s</b><b>h</b><b>o</b><b>w</b> command. Stopwatches are disabled  by
+                   handler invocation is timed and the  results  can  be  viewed
+                   with  the <b>s</b><b>t</b><b>o</b><b>p</b><b>w</b><b>a</b><b>t</b><b>c</b><b>h</b><b>/</b><b>s</b><b>h</b><b>o</b><b>w</b> command. Stopwatches are disabled by
                    default because they add measurable CPU overhead.
 
             <b>i</b><b>n</b><b>c</b><b>-</b><b>e</b><b>n</b><b>g</b><b>i</b><b>n</b><b>e</b><b>/</b><b>d</b><b>i</b><b>s</b><b>a</b><b>b</b><b>l</b><b>e</b><b>-</b><b>s</b><b>t</b><b>o</b><b>p</b><b>w</b><b>a</b><b>t</b><b>c</b><b>h</b> [<u>n</u><u>o</u><u>d</u><u>e</u>]
-                   Disables  the per-node and per-handler stopwatches in the in‐
-                   cremental processing engine. If <u>n</u><u>o</u><u>d</u><u>e</u> is specified, only  that
-                   node’s  stopwatches are disabled; otherwise all nodes are af‐
+                   Disables the per-node and per-handler stopwatches in the  in‐
+                   cremental  processing engine. If <u>n</u><u>o</u><u>d</u><u>e</u> is specified, only that
+                   node’s stopwatches are disabled; otherwise all nodes are  af‐
                    fected. This is the default state.
 
 OVN 26.09.90                     ovn-controller                <u>o</u><u>v</u><u>n</u><u>-</u><u>c</u><u>o</u><u>n</u><u>t</u><u>r</u><u>o</u><u>l</u><u>l</u><u>e</u><u>r</u>(8)
