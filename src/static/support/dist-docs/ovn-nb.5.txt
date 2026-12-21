@@ -4492,11 +4492,12 @@ Logical_Router_Policy TABLE
      priority                      integer, in range 0 to 32,767
      chain                         optional string
      match                         string
-     action                        string, one of allow, drop, jump, or reroute
+     action                        string, one of allow, drop,  jump,  redirect,
+                                   or reroute
      jump_chain                    optional string
      nexthop                       optional string
      nexthops                      set of strings
-     output_port                   optional    weak    reference    to     Logi�‐
+     output_port                   optional     weak    reference    to    Logi�‐
                                    cal_Router_Port
      bfd_sessions                  set of weak reference to BFDs
      options : pkt_mark            optional string
@@ -4505,25 +4506,25 @@ Logical_Router_Policy TABLE
 
    Details:
      priority: integer, in range 0 to 32,767
-            The  routing policy’s priority. Rules with numerically higher prior‐
-            ity take precedence over those with lower. A rule is uniquely  iden‐
+            The routing policy’s priority. Rules with numerically higher  prior‐
+            ity  take precedence over those with lower. A rule is uniquely iden‐
             tified by the priority, chain and match string.
 
      chain: optional string
-            The  routing  policy  rule’s chain name. Only rules with empty chain
-            name are traversed by default. Other chains  are  traversed  as  re‐
+            The routing policy rule’s chain name. Only rules  with  empty  chain
+            name  are  traversed  by  default. Other chains are traversed as re‐
             sponse to jump action.
 
      match: string
-            The  packets  that  the routing policy should match, in the same ex‐
-            pression language used for the match column in  the  OVN  Southbound
+            The packets that the routing policy should match, in  the  same  ex‐
+            pression  language  used  for the match column in the OVN Southbound
             database’s Logical_Flow table.
 
-            By  default  all traffic is allowed. When writing a more restrictive
-            policy, it is important to remember to allow flows such as  ARP  and
+            By default all traffic is allowed. When writing a  more  restrictive
+            policy,  it  is important to remember to allow flows such as ARP and
             IPv6 neighbor discovery packets.
 
-     action: string, one of allow, drop, jump, or reroute
+     action: string, one of allow, drop, jump, redirect, or reroute
             The action to take when the routing policy matches:
 
             •      allow: Forward the packet.
@@ -4534,6 +4535,10 @@ Logical_Router_Policy TABLE
 
             •      jump: Start examining rules that have the same chain value as
                    specified in jump_chain.
+
+            •      redirect: Redirect the  packet  out  the  Logical_Router_Port
+                   specified in the output_port column. This type of policy does
+                   not alter the nexthop IP address.
 
      jump_chain: optional string
             The routing policy rule’s chain name selected to be examined next.
@@ -4554,22 +4559,26 @@ Logical_Router_Policy TABLE
 
      output_port: optional weak reference to Logical_Router_Port
             The  Logical_Router_Port  via which the packet needs to be sent out.
-            This is optional and when not specified, OVN will automatically fig‐
-            ure this out based on the nexthops column. When  this  is  specified
-            and  there  are multiple IP addresses on the router port and none of
-            them are in the same subnet of nexthops, OVN chooses  the  first  IP
-            address  as  the one via which the nexthops are reachable. NOTE: for
-            now OVN does not support configuring the output port on ECMP reroute
-            policies (with more than one value in the nexthops column).
+            For policies whose action is reroute, this is optional and when  not
+            specified,  OVN will automatically figure this out based on the nex�‐
+            thops column. When this is specified and there are multiple  IP  ad‐
+            dresses  on  the router port and none of them are in the same subnet
+            of nexthops, OVN chooses the first IP address as the one  via  which
+            the  nexthops  are reachable. For policies whose action is redirect,
+            this value is required. OVN will send the packet out the  configured
+            output_port  without altering the nexthop IP address that was deter‐
+            mined during the IP routing stage. NOTE: for now OVN does  not  sup‐
+            port configuring the output port on ECMP reroute policies (with more
+            than one value in the nexthops column).
 
      bfd_sessions: set of weak reference to BFDs
-            Reference to BFD row if the route policy  has  associated  some  BFD
+            Reference  to  BFD  row  if the route policy has associated some BFD
             sessions.
 
      options : pkt_mark: optional string
-            Marks  the packet with the value specified when the router policy is
-            applied. CMS can inspect this packet marker and take some  decisions
-            if  desired. This value is not preserved when the packet goes out on
+            Marks the packet with the value specified when the router policy  is
+            applied.  CMS can inspect this packet marker and take some decisions
+            if desired. This value is not preserved when the packet goes out  on
             the wire.
 
    Common Columns:
@@ -4589,7 +4598,7 @@ NAT TABLE
      logical_port                  optional string
      allowed_ext_ips               optional Address_Set
      exempted_ext_ips              optional Address_Set
-     gateway_port                  optional    weak    reference    to     Logi�‐
+     gateway_port                  optional     weak    reference    to    Logi�‐
                                    cal_Router_Port
      match                         string
      priority                      integer, in range 0 to 32,767
@@ -4607,19 +4616,19 @@ NAT TABLE
      type: string, one of dnat, dnat_and_snat, or snat
             Type of the NAT rule.
 
-            •      When  type  is dnat, the externally visible IP address exter�‐
+            •      When type is dnat, the externally visible IP  address  exter�‐
                    nal_ip is DNATted to the IP address logical_ip in the logical
                    space.
 
-            •      When type is snat, IP packets with their  source  IP  address
+            •      When  type  is  snat, IP packets with their source IP address
                    that either matches the IP address in logical_ip or is in the
-                   network  provided by logical_ip is SNATed into the IP address
+                   network provided by logical_ip is SNATed into the IP  address
                    in external_ip.
 
             •      When type is dnat_and_snat, the externally visible IP address
-                   external_ip is DNATted to the IP address  logical_ip  in  the
+                   external_ip  is  DNATted  to the IP address logical_ip in the
                    logical space. In addition, IP packets with the source IP ad‐
-                   dress  that  matches logical_ip is SNATed into the IP address
+                   dress that matches logical_ip is SNATed into the  IP  address
                    in external_ip.
 
      external_ip: string
@@ -4628,26 +4637,26 @@ NAT TABLE
      external_mac: optional string
             A MAC address.
 
-            This is only used on the gateway port on distributed  routers.  This
-            must  be  specified  in  order for the NAT rule to be processed in a
-            distributed manner on all chassis. If this is not  specified  for  a
-            NAT  rule  on  a  distributed  router,  then  this  NAT rule will be
-            processed in a centralized manner on the gateway  port  instance  on
+            This  is  only used on the gateway port on distributed routers. This
+            must be specified in order for the NAT rule to  be  processed  in  a
+            distributed  manner  on  all chassis. If this is not specified for a
+            NAT rule on a  distributed  router,  then  this  NAT  rule  will  be
+            processed  in  a  centralized manner on the gateway port instance on
             the gateway chassis.
 
             This MAC address must be unique on the logical switch that the gate‐
             way port is attached to. If the MAC address used on the logical_port
-            is  globally  unique, then that MAC address can be specified as this
+            is globally unique, then that MAC address can be specified  as  this
             external_mac.
 
      external_port_range: string
             L4 source port range
 
-            Range of ports, from which a port number will be  picked  that  will
+            Range  of  ports,  from which a port number will be picked that will
             replace the source port of to be NATed packet. This is basically PAT
             (port address translation).
 
-            Value  of the column is in the format, port_lo-port_hi. For example:
+            Value of the column is in the format, port_lo-port_hi. For  example:
             external_port_range : "1-30000"
 
             Valid range of ports is 1-65535.
@@ -4658,75 +4667,75 @@ NAT TABLE
      logical_port: optional string
             The name of the logical port where the logical_ip resides.
 
-            This is only used on distributed routers. This must be specified  in
-            order  for  the  NAT rule to be processed in a distributed manner on
-            all chassis. If this is not specified for a NAT rule on  a  distrib‐
-            uted  router,  then this NAT rule will be processed in a centralized
+            This  is only used on distributed routers. This must be specified in
+            order for the NAT rule to be processed in a  distributed  manner  on
+            all  chassis.  If this is not specified for a NAT rule on a distrib‐
+            uted router, then this NAT rule will be processed in  a  centralized
             manner on the gateway port instance on the gateway chassis.
 
      allowed_ext_ips: optional Address_Set
-            It represents Address Set of external ips that NAT rule is  applica‐
-            ble  to.  For  SNAT  type  NAT rules, this refers to destination ad‐
-            dresses. For DNAT type NAT rules, this refers to source addresses.
-
-            This configuration overrides the default NAT behavior of applying  a
-            rule  solely  based  on internal IP. Without this configuration, NAT
-            happens without considering the external  IP  (i.e  dest/source  for
-            snat/dnat  type  rule).  With this configuration NAT rule is applied
-            ONLY if external ip is in the input Address Set.
-
-     exempted_ext_ips: optional Address_Set
-            It represents Address Set of external ips that NAT rule is  NOT  ap‐
-            plicable to. For SNAT type NAT rules, this refers to destination ad‐
+            It  represents Address Set of external ips that NAT rule is applica‐
+            ble to. For SNAT type NAT rules,  this  refers  to  destination  ad‐
             dresses. For DNAT type NAT rules, this refers to source addresses.
 
             This  configuration overrides the default NAT behavior of applying a
             rule solely based on internal IP. Without  this  configuration,  NAT
             happens  without  considering  the  external IP (i.e dest/source for
-            snat/dnat type rule). With this configuration NAT rule  is  NOT  ap‐
+            snat/dnat type rule). With this configuration NAT  rule  is  applied
+            ONLY if external ip is in the input Address Set.
+
+     exempted_ext_ips: optional Address_Set
+            It  represents  Address Set of external ips that NAT rule is NOT ap‐
+            plicable to. For SNAT type NAT rules, this refers to destination ad‐
+            dresses. For DNAT type NAT rules, this refers to source addresses.
+
+            This configuration overrides the default NAT behavior of applying  a
+            rule  solely  based  on internal IP. Without this configuration, NAT
+            happens without considering the external  IP  (i.e  dest/source  for
+            snat/dnat  type  rule).  With this configuration NAT rule is NOT ap‐
             plied if external ip is in the input Address Set.
 
-            If  there are NAT rules in a logical router with overlapping IP pre‐
-            fixes (including /32), then  usage  of  exempted_ext_ips  should  be
-            avoided  in following scenario. a. SNAT rule (let us say RULE1) with
-            logical_ip PREFIX/MASK (let us say 50.0.0.0/24). b. SNAT  rule  (let
-            us   say   RULE2)   with   logical_ip   PREFIX/MASK+1  (let  us  say
-            50.0.0.0/25). c. Now, if exempted_ext_ips is associated with  RULE2,
+            If there are NAT rules in a logical router with overlapping IP  pre‐
+            fixes  (including  /32),  then  usage  of exempted_ext_ips should be
+            avoided in following scenario. a. SNAT rule (let us say RULE1)  with
+            logical_ip  PREFIX/MASK  (let us say 50.0.0.0/24). b. SNAT rule (let
+            us  say  RULE2)  with   logical_ip   PREFIX/MASK+1   (let   us   say
+            50.0.0.0/25).  c. Now, if exempted_ext_ips is associated with RULE2,
             then a logical ip which matches both 50.0.0.0/24 and 50.0.0.0/25 may
             get the RULE2 applied to it instead of RULE1.
 
-            allowed_ext_ips  and exempted_ext_ips are mutually exclusive to each
+            allowed_ext_ips and exempted_ext_ips are mutually exclusive to  each
             other. If both Address Sets are set for a rule, then the NAT rule is
             not considered.
 
      gateway_port: optional weak reference to Logical_Router_Port
-            A distributed gateway port in the  Logical_Router_Port  table  where
+            A  distributed  gateway  port in the Logical_Router_Port table where
             the NAT rule needs to be applied.
 
-            When  multiple  distributed  gateway ports are configured on a Logi�‐
-            cal_Router, applying a NAT rule at each of the  distributed  gateway
+            When multiple distributed gateway ports are configured  on  a  Logi�‐
+            cal_Router,  applying  a NAT rule at each of the distributed gateway
             ports might not be desired. Consider the case where a logical router
-            has  2  distributed gateway port, one with networks 50.0.0.10/24 and
-            the other with networks 60.0.0.10/24. If the logical  router  has  a
-            NAT  rule  of  type  snat,  logical_ip  10.1.1.0/24  and external_ip
-            50.1.1.20/24, the rule needs to be selectively applied  on  matching
-            packets  entering/leaving  through the distributed gateway port with
+            has 2 distributed gateway port, one with networks  50.0.0.10/24  and
+            the  other  with  networks 60.0.0.10/24. If the logical router has a
+            NAT rule  of  type  snat,  logical_ip  10.1.1.0/24  and  external_ip
+            50.1.1.20/24,  the  rule needs to be selectively applied on matching
+            packets entering/leaving through the distributed gateway  port  with
             networks 50.0.0.10/24.
 
-            When a logical router has multiple  distributed  gateway  ports  and
+            When  a  logical  router  has multiple distributed gateway ports and
             this column is not set for a NAT rule, then the rule will be applied
-            at  the distributed gateway port which is in the same network as the
-            external_ip of the NAT rule, if such a router port exists. If  logi‐
-            cal  router has a single distributed gateway port and this column is
-            not set for a NAT rule, the rule will be applied at the  distributed
-            gateway  port  even if the router port is not in the same network as
+            at the distributed gateway port which is in the same network as  the
+            external_ip  of the NAT rule, if such a router port exists. If logi‐
+            cal router has a single distributed gateway port and this column  is
+            not  set for a NAT rule, the rule will be applied at the distributed
+            gateway port even if the router port is not in the same  network  as
             the external_ip of the NAT rule.
 
      match: string
-            The packets that the NAT rules should  match,  in  addition  to  the
-            match  that is created based on the NAT type, in the same expression
-            language used for the match column in the OVN Southbound  database’s
-            Logical_Flow  table.  This allows for more fine-grained control over
+            The  packets  that  the  NAT  rules should match, in addition to the
+            match that is created based on the NAT type, in the same  expression
+            language  used for the match column in the OVN Southbound database’s
+            Logical_Flow table. This allows for more fine-grained  control  over
             the NAT rule.
 
      priority: integer, in range 0 to 32,767
@@ -4735,8 +4744,8 @@ NAT TABLE
             only if the match is defined.
 
      name: string
-            An optional name for identifying this NAT.  Note  that  unlike  many
-            names  in  the  database,  there  is no constraint that requires NAT
+            An  optional  name  for  identifying this NAT. Note that unlike many
+            names in the database, there is  no  constraint  that  requires  NAT
             names to be unique. It is up to the database user to ensure that, if
             desired, there is no name collision between NATs.
 
@@ -4745,55 +4754,55 @@ NAT TABLE
             state or not.
 
      options : stateless_icmp_helper: optional string, either true or false
-            Applies only to stateless dnat_and_snat rules (that  is,  NATs  with
+            Applies  only  to  stateless dnat_and_snat rules (that is, NATs with
             options:stateless set to true) on IPv4 addresses. Defaults to true.
 
-            A  stateless  DNAT  rule rewrites only the outer IPv4 destination of
+            A stateless DNAT rule rewrites only the outer  IPv4  destination  of
             inbound packets. For an inbound ICMPv4 error (for example a Fragmen�‐
             tation Needed message generated for Path MTU discovery, RFC 1191, or
             a Time Exceeded message generated for a traceroute probe), the orig‐
             inal packet embedded in the ICMP payload still carries the external,
-            post-NAT IP as its source. When the  error  reaches  the  downstream
-            logical  switch,  conntrack cannot correlate the embedded tuple with
-            the tracked outgoing flow, the packet is marked ct.inv  and  dropped
+            post-NAT  IP  as  its  source. When the error reaches the downstream
+            logical switch, conntrack cannot correlate the embedded  tuple  with
+            the  tracked  outgoing flow, the packet is marked ct.inv and dropped
             by the ACL stage, and PMTU discovery and traceroute break.
 
-            When  this  option  is true, ovn-northd emits an additional, higher-
-            priority logical flow in the router ingress DNAT stage that  matches
-            the  ICMPv4  errors  which quote the original datagram - Destination
-            Unreachable (type 3, which includes Fragmentation Needed), Time  Ex‐
-            ceeded  (type  11) and Parameter Problem (type 12) - destined to the
-            external IP. It rewrites the outer IPv4 destination to  the  logical
-            IP  and,  using the icmp4.inner_ip4.src action, un-NATs the embedded
-            inner IPv4 source from the external IP back to the  logical  IP,  so
-            that  conntrack  can  correlate the error. This makes PMTU discovery
-            and traceroute work end-to-end. Set it to  false  to  suppress  this
+            When this option is true, ovn-northd emits  an  additional,  higher-
+            priority  logical flow in the router ingress DNAT stage that matches
+            the ICMPv4 errors which quote the original  datagram  -  Destination
+            Unreachable  (type 3, which includes Fragmentation Needed), Time Ex‐
+            ceeded (type 11) and Parameter Problem (type 12) - destined  to  the
+            external  IP.  It rewrites the outer IPv4 destination to the logical
+            IP and, using the icmp4.inner_ip4.src action, un-NATs  the  embedded
+            inner  IPv4  source  from the external IP back to the logical IP, so
+            that conntrack can correlate the error. This  makes  PMTU  discovery
+            and  traceroute  work  end-to-end.  Set it to false to suppress this
             flow for an individual NAT entry.
 
      options : add_route: optional string
-            If  set to true, then neighbor routers will have logical flows added
-            that will allow for routing to the NAT address. It  also  will  have
+            If set to true, then neighbor routers will have logical flows  added
+            that  will  allow  for routing to the NAT address. It also will have
             ARP resolution logical flows added. By setting this option, it means
-            there  is  no  reason  to  create a Logical_Router_Static_Route from
-            neighbor routers to this NAT address. It also means that no ARP  re‐
-            quest  is  required for neighbor routers to learn the IP-MAC mapping
-            for this NAT address. This option only applies to NATs of type  dnat
-            and  dnat_and_snat.  For more information about what flows are added
+            there is no reason  to  create  a  Logical_Router_Static_Route  from
+            neighbor  routers to this NAT address. It also means that no ARP re‐
+            quest is required for neighbor routers to learn the  IP-MAC  mapping
+            for  this NAT address. This option only applies to NATs of type dnat
+            and dnat_and_snat. For more information about what flows  are  added
             for IP routes, please see the ovn-northd manpage section on IP Rout‐
             ing.
 
      options : dynamic-routing-advertise: optional string
-            If the CMS sets options:dynamic-routing-redistribute  to  nat,  this
-            parameter  is used by the CMS to enable/disable the advertisement of
+            If  the  CMS  sets options:dynamic-routing-redistribute to nat, this
+            parameter is used by the CMS to enable/disable the advertisement  of
             the current NAT external IP via the Advertised_Route table. Default:
             true.
 
-            For a distributed dnat_and_snat entry (a floating IP, with both  ex�‐
-            ternal_mac  and logical_port set) this also controls the EVPN Type-2
-            advertisement: when the provider  Logical_Switch  that  carries  the
-            NAT’s  distributed  gateway port has nat set in its other_config:dy�‐
+            For  a distributed dnat_and_snat entry (a floating IP, with both ex�‐
+            ternal_mac and logical_port set) this also controls the EVPN  Type-2
+            advertisement:  when  the  provider  Logical_Switch that carries the
+            NAT’s distributed gateway port has nat set in  its  other_config:dy�‐
             namic-routing-redistribute, the external IP/MAC are published in the
-            Advertised_MAC_Binding table. Setting this option to false opts  the
+            Advertised_MAC_Binding  table. Setting this option to false opts the
             individual floating IP out of that advertisement as well.
 
    Common Columns:
@@ -4803,12 +4812,12 @@ NAT TABLE
 
 DHCP_Options TABLE
      OVN implements native DHCPv4 support which caters to the common use case of
-     providing  an  IPv4  address  to  a booting instance by providing stateless
+     providing an IPv4 address to a  booting  instance  by  providing  stateless
      replies to DHCPv4 requests based on statically configured address mappings.
-     To do this it allows a short list of DHCPv4 options to  be  configured  and
+     To  do  this  it allows a short list of DHCPv4 options to be configured and
      applied at each compute host running ovn-controller.
 
-     OVN  also implements native DHCPv6 support which provides stateless replies
+     OVN also implements native DHCPv6 support which provides stateless  replies
      to DHCPv6 requests.
 
    Summary:
@@ -4817,7 +4826,7 @@ DHCP_Options TABLE
        Mandatory DHCPv4 options:
           options : server_id      optional string
           options : server_mac     optional string
-          options : lease_time     optional string, containing  an  integer,  in
+          options : lease_time     optional  string,  containing  an integer, in
                                    range 0 to 4,294,967,295
        IPv4 DHCP Options:
           options : router         optional string
@@ -4846,24 +4855,24 @@ DHCP_Options TABLE
           options : ethernet_encap
                                    optional string, either 0 or 1
        Integer DHCP Options:
-          options : default_ttl    optional  string,  containing  an integer, in
+          options : default_ttl    optional string, containing  an  integer,  in
                                    range 0 to 255
-          options : tcp_ttl        optional string, containing  an  integer,  in
+          options : tcp_ttl        optional  string,  containing  an integer, in
                                    range 0 to 255
-          options : mtu            optional  string,  containing  an integer, in
+          options : mtu            optional string, containing  an  integer,  in
                                    range 68 to 65,535
-          options : T1             optional string, containing  an  integer,  in
+          options : T1             optional  string,  containing  an integer, in
                                    range 68 to 4,294,967,295
-          options : T2             optional  string,  containing  an integer, in
+          options : T2             optional string, containing  an  integer,  in
                                    range 68 to 4,294,967,295
           options : arp_cache_timeout
-                                   optional string, containing  an  integer,  in
-                                   range 0 to 255
-          options : tcp_keepalive_interval
                                    optional  string,  containing  an integer, in
                                    range 0 to 255
-          options : netbios_node_type
+          options : tcp_keepalive_interval
                                    optional string, containing  an  integer,  in
+                                   range 0 to 255
+          options : netbios_node_type
+                                   optional  string,  containing  an integer, in
                                    range 0 to 255
        String DHCP Options:
           options : wpad           optional string
@@ -4897,13 +4906,13 @@ DHCP_Options TABLE
 
    Details:
      cidr: string
-            The  DHCPv4/DHCPv6  options will be included if the logical port has
+            The DHCPv4/DHCPv6 options will be included if the logical  port  has
             its IP address in this cidr.
 
    DHCPv4 options:
 
-     The CMS should define the set of DHCPv4 options as key/value pairs  in  the
-     options  column  of  this table. For ovn-controller to include these DHCPv4
+     The  CMS  should define the set of DHCPv4 options as key/value pairs in the
+     options column of this table. For ovn-controller to  include  these  DHCPv4
      options, the dhcpv4_options of Logical_Switch_Port should refer to an entry
      in this table.
 
@@ -4912,7 +4921,7 @@ DHCP_Options TABLE
      The following options must be defined.
 
      options : server_id: optional string
-            The IP address for the DHCP server to use. This  should  be  in  the
+            The  IP  address  for  the DHCP server to use. This should be in the
             subnet of the offered IP. This is also included in the DHCP offer as
             option 54, ``server identifier.’’
 
@@ -4927,9 +4936,9 @@ DHCP_Options TABLE
 
    IPv4 DHCP Options:
 
-     Below  are  the  supported DHCPv4 options whose values are an IPv4 address,
-     e.g. 192.168.1.1. Some options  accept  multiple  IPv4  addresses  enclosed
-     within  curly  braces, e.g. {192.168.1.2, 192.168.1.3}. Please refer to RFC
+     Below are the supported DHCPv4 options whose values are  an  IPv4  address,
+     e.g.  192.168.1.1.  Some  options  accept  multiple IPv4 addresses enclosed
+     within curly braces, e.g. {192.168.1.2, 192.168.1.3}. Please refer  to  RFC
      2132 for more details on DHCPv4 options and their codes.
 
      options : router: optional string
@@ -4970,25 +4979,25 @@ DHCP_Options TABLE
      options : classless_static_route: optional string
             The DHCPv4 option code for this option is 121.
 
-            This option can contain one or more static  routes,  each  of  which
-            consists  of  a  destination  descriptor  and  the IP address of the
+            This  option  can  contain  one or more static routes, each of which
+            consists of a destination descriptor  and  the  IP  address  of  the
             router that should be used to reach that destination. Please see RFC
             3442 for more details.
 
             Example: {30.0.0.0/24,10.0.0.10, 0.0.0.0/0,10.0.0.1}
 
      options : ms_classless_static_route: optional string
-            The DHCPv4 option code for this option is 249. This option is  simi‐
-            lar  to classless_static_route supported by Microsoft Windows DHCPv4
+            The  DHCPv4 option code for this option is 249. This option is simi‐
+            lar to classless_static_route supported by Microsoft Windows  DHCPv4
             clients.
 
      options : next_server: optional string
-            The DHCPv4 option code for setting  the  "Next  server  IP  address"
+            The  DHCPv4  option  code  for  setting the "Next server IP address"
             field in the DHCP header.
 
    Boolean DHCP Options:
 
-     These  options  accept  a  Boolean value, expressed as 0 for false or 1 for
+     These options accept a Boolean value, expressed as 0 for  false  or  1  for
      true.
 
      options : ip_forward_enable: optional string, either 0 or 1
@@ -5018,25 +5027,25 @@ DHCP_Options TABLE
 
      options : T1: optional string, containing an integer, in range 68 to
      4,294,967,295
-            This specifies the time interval from address assignment  until  the
-            client  begins  trying  to renew its address. The DHCPv4 option code
+            This  specifies  the time interval from address assignment until the
+            client begins trying to renew its address. The  DHCPv4  option  code
             for this option is 58.
 
      options : T2: optional string, containing an integer, in range 68 to
      4,294,967,295
-            This specifies the time interval from address assignment  until  the
-            client  begins  trying to rebind its address. The DHCPv4 option code
+            This  specifies  the time interval from address assignment until the
+            client begins trying to rebind its address. The DHCPv4  option  code
             for this option is 59.
 
      options : arp_cache_timeout: optional string, containing an integer, in
      range 0 to 255
-            The DHCPv4 option code for this option is 35. This option  specifies
+            The  DHCPv4 option code for this option is 35. This option specifies
             the timeout in seconds for ARP cache entries.
 
      options : tcp_keepalive_interval: optional string, containing an integer,
      in range 0 to 255
-            The  DHCPv4 option code for this option is 38. This option specifies
-            the interval that the  client  TCP  should  wait  before  sending  a
+            The DHCPv4 option code for this option is 38. This option  specifies
+            the  interval  that  the  client  TCP  should  wait before sending a
             keepalive message on a TCP connection.
 
      options : netbios_node_type: optional string, containing an integer, in
@@ -5048,8 +5057,8 @@ DHCP_Options TABLE
      These options accept a string value.
 
      options : wpad: optional string
-            The  DHCPv4  option code for this option is 252. This option is used
-            as part of web proxy auto discovery to  provide  a  URL  for  a  web
+            The DHCPv4 option code for this option is 252. This option  is  used
+            as  part  of  web  proxy  auto  discovery to provide a URL for a web
             proxy.
 
      options : bootfile_name: optional string
@@ -5057,36 +5066,36 @@ DHCP_Options TABLE
             identify a bootfile.
 
      options : path_prefix: optional string
-            The  DHCPv4  option  code  for this option is 210. In PXELINUX’ case
+            The DHCPv4 option code for this option is  210.  In  PXELINUX’  case
             this option is used to set a common path prefix, instead of deriving
             it from the bootfile name.
 
      options : tftp_server_address: optional string
-            The DHCPv4 option code for this option is 150. The  option  contains
-            one  or  more IPv4 addresses that the client MAY use. This option is
+            The  DHCPv4  option code for this option is 150. The option contains
+            one or more IPv4 addresses that the client MAY use. This  option  is
             Cisco proprietary, the IEEE standard that matches with this require‐
             ment is option 66 (tftp_server).
 
      options : hostname: optional string
-            The DHCPv4 option code for this option is 12. If set, indicates  the
-            DHCPv4  option "Hostname". Alternatively, this option can be config‐
-            ured in options:hostname column  in  table  Logical_Switch_Port.  If
+            The  DHCPv4 option code for this option is 12. If set, indicates the
+            DHCPv4 option "Hostname". Alternatively, this option can be  config‐
+            ured  in  options:hostname  column  in table Logical_Switch_Port. If
             Hostname option value is set in both conflicting Logical_Switch_Port
             and DHCP_Options tables, Logical_Switch_Port takes precedence.
 
      options : domain_name: optional string
-            The  DHCPv4 option code for this option is 15. This option specifies
-            the domain name that client should use when resolving hostnames  via
+            The DHCPv4 option code for this option is 15. This option  specifies
+            the  domain name that client should use when resolving hostnames via
             the Domain Name System.
 
      options : bootfile_name_alt: optional string
             "bootfile_name_alt" option is used to support iPXE. When both "boot‐
-            file_name"  and  "bootfile_name_alt" are provided by the CMS, "boot‐
-            file_name" will be used for option 67 if the dhcp  request  contains
+            file_name" and "bootfile_name_alt" are provided by the  CMS,  "boot‐
+            file_name"  will  be used for option 67 if the dhcp request contains
             etherboot option (175), otherwise "bootfile_name_alt" will be used.
 
      options : broadcast_address: optional string
-            The  DHCPv4 option code for this option is 28. This option specifies
+            The DHCPv4 option code for this option is 28. This option  specifies
             the IP address used as a broadcast address.
 
    DHCP Options of type host_id:
@@ -5107,8 +5116,8 @@ DHCP_Options TABLE
    DHCPv6 options:
 
      OVN also implements native DHCPv6 support. The CMS should define the set of
-     DHCPv6 options as key/value pairs. The define DHCPv6 options  will  be  in‐
-     cluded  in the DHCPv6 response to the DHCPv6 Solicit/Request/Confirm packet
+     DHCPv6  options  as  key/value pairs. The define DHCPv6 options will be in‐
+     cluded in the DHCPv6 response to the DHCPv6 Solicit/Request/Confirm  packet
      from the logical ports having the IPv6 addresses in the cidr.
 
    Mandatory DHCPv6 options:
@@ -5116,20 +5125,20 @@ DHCP_Options TABLE
      The following options must be defined.
 
      options : server_id: optional string
-            The Ethernet address for the DHCP server to use. This  is  also  in‐
-            cluded  in  the  DHCPv6  reply as option 2, ``Server Identifier’’ to
-            carry a DUID identifying a server between a  client  and  a  server.
+            The  Ethernet  address  for the DHCP server to use. This is also in‐
+            cluded in the DHCPv6 reply as option  2,  ``Server  Identifier’’  to
+            carry  a  DUID  identifying  a server between a client and a server.
             ovn-controller defines DUID based on Link-layer Address [DUID-LL].
 
    IPv6 DHCPv6 options:
 
-     Below  are  the  supported DHCPv6 options whose values are an IPv6 address,
-     e.g. aef0::4. Some options accept multiple IPv6 addresses  enclosed  within
-     curly  braces,  e.g.  {aef0::4, aef0::5}. Please refer to RFC 3315 for more
+     Below are the supported DHCPv6 options whose values are  an  IPv6  address,
+     e.g.  aef0::4.  Some options accept multiple IPv6 addresses enclosed within
+     curly braces, e.g. {aef0::4, aef0::5}. Please refer to RFC  3315  for  more
      details on DHCPv6 options and their codes.
 
      options : dns_server: optional string
-            The DHCPv6 option code for this option is 23. This option  specifies
+            The  DHCPv6 option code for this option is 23. This option specifies
             the DNS servers that the VM should use.
 
    String DHCPv6 options:
@@ -5137,22 +5146,22 @@ DHCP_Options TABLE
      These options accept string values.
 
      options : domain_search: optional string
-            The  DHCPv6 option code for this option is 24. This option specifies
-            the domain search list the client should use  to  resolve  hostnames
+            The DHCPv6 option code for this option is 24. This option  specifies
+            the  domain  search  list the client should use to resolve hostnames
             with DNS.
 
             Example: "ovn.org".
 
      options : dhcpv6_stateless: optional string
-            This  option  specifies the OVN native DHCPv6 will work in stateless
-            mode, which means OVN native DHCPv6 will not  offer  IPv6  addresses
-            for  VM/VIF  ports, but only reply other configurations, such as DNS
-            and domain search list. When setting this option with  string  value
-            "true",  VM/VIF  will configure IPv6 addresses by stateless way. De‐
+            This option specifies the OVN native DHCPv6 will work  in  stateless
+            mode,  which  means  OVN native DHCPv6 will not offer IPv6 addresses
+            for VM/VIF ports, but only reply other configurations, such  as  DNS
+            and  domain  search list. When setting this option with string value
+            "true", VM/VIF will configure IPv6 addresses by stateless  way.  De‐
             fault value for this option is false.
 
      options : fqdn: optional string
-            The DHCPv6 option code for this option is 39. If set, indicates  the
+            The  DHCPv6 option code for this option is 39. If set, indicates the
             DHCPv6 option "FQDN".
 
    Common Columns:
@@ -5161,7 +5170,7 @@ DHCP_Options TABLE
             See External IDs at the beginning of this document.
 
 DHCP_Relay TABLE
-     OVN  implements  native DHCPv4 relay support which caters to the common use
+     OVN implements native DHCPv4 relay support which caters to the  common  use
      case of relaying the DHCP requests to external DHCP server.
 
    Summary:
@@ -5190,10 +5199,10 @@ Connection TABLE
      Configuration for a database connection to an Open vSwitch database (OVSDB)
      client.
 
-     This  table  primarily  configures  the  Open   vSwitch   database   server
+     This   table   primarily   configures  the  Open  vSwitch  database  server
      (ovsdb-server).
 
-     The  Open  vSwitch database server can initiate and maintain active connec‐
+     The Open vSwitch database server can initiate and maintain  active  connec‐
      tions to remote clients. It can also listen for database connections.
 
    Summary:
@@ -5208,15 +5217,15 @@ Connection TABLE
        status : state              optional string, one of ACTIVE, BACKOFF, CON�‐
                                    NECTING, IDLE, or VOID
        status : sec_since_connect
-                                   optional string, containing  an  integer,  at
+                                   optional  string,  containing  an integer, at
                                    least 0
        status : sec_since_disconnect
-                                   optional  string,  containing  an integer, at
+                                   optional string, containing  an  integer,  at
                                    least 0
        status : locks_held         optional string
        status : locks_waiting      optional string
        status : locks_lost         optional string
-       status : n_connections      optional string, containing  an  integer,  at
+       status : n_connections      optional  string,  containing  an integer, at
                                    least 2
        status : bound_port         optional string, containing an integer
      Common Columns:
@@ -5232,92 +5241,92 @@ Connection TABLE
             The following connection methods are currently supported:
 
             ssl:host[:port]
-                   The  specified  SSL/TLS  port  on the host at the given host,
-                   which can either be a DNS name (if  built  with  unbound  li‐
-                   brary)  or  an IP address. A valid SSL/TLS configuration must
+                   The specified SSL/TLS port on the host  at  the  given  host,
+                   which  can  either  be  a DNS name (if built with unbound li‐
+                   brary) or an IP address. A valid SSL/TLS  configuration  must
                    be provided when this form is used, this configuration can be
                    specified via command-line options or the SSL table.
 
                    If port is not specified, it defaults to 6640.
 
-                   SSL/TLS support is an optional feature  that  is  not  always
+                   SSL/TLS  support  is  an  optional feature that is not always
                    built as part of OVN or Open vSwitch.
 
             tcp:host[:port]
-                   The  specified  TCP port on the host at the given host, which
-                   can either be a DNS name (if built with unbound  library)  or
-                   an  IP address. If host is an IPv6 address, wrap it in square
+                   The specified TCP port on the host at the given  host,  which
+                   can  either  be a DNS name (if built with unbound library) or
+                   an IP address. If host is an IPv6 address, wrap it in  square
                    brackets, e.g. tcp:[::1]:6640.
 
                    If port is not specified, it defaults to 6640.
 
             pssl:[port][:host]
-                   Listens for SSL/TLS connections on the  specified  TCP  port.
+                   Listens  for  SSL/TLS  connections on the specified TCP port.
                    Specify 0 for port to have the kernel automatically choose an
-                   available  port.  If host, which can either be a DNS name (if
-                   built with unbound library) or an IP address,  is  specified,
-                   then  connections are restricted to the resolved or specified
-                   local IPaddress (either IPv4 or IPv6 address). If host is  an
-                   IPv6  address, wrap in square brackets, e.g. pssl:6640:[::1].
-                   If host is not specified then it listens only  on  IPv4  (but
-                   not  IPv6)  addresses.  A valid SSL/TLS configuration must be
+                   available port. If host, which can either be a DNS  name  (if
+                   built  with  unbound library) or an IP address, is specified,
+                   then connections are restricted to the resolved or  specified
+                   local  IPaddress (either IPv4 or IPv6 address). If host is an
+                   IPv6 address, wrap in square brackets, e.g.  pssl:6640:[::1].
+                   If  host  is  not specified then it listens only on IPv4 (but
+                   not IPv6) addresses. A valid SSL/TLS  configuration  must  be
                    provided when this form is used, this can be specified either
                    via command-line options or the SSL table.
 
                    If port is not specified, it defaults to 6640.
 
-                   SSL/TLS support is an optional feature  that  is  not  always
+                   SSL/TLS  support  is  an  optional feature that is not always
                    built as part of OVN or Open vSwitch.
 
             ptcp:[port][:host]
-                   Listens  for connections on the specified TCP port. Specify 0
+                   Listens for connections on the specified TCP port. Specify  0
                    for port to have the kernel automatically choose an available
-                   port. If host, which can either be a DNS name (if built  with
+                   port.  If host, which can either be a DNS name (if built with
                    unbound library) or an IP address, is specified, then connec‐
-                   tions  are  restricted  to the resolved or specified local IP
+                   tions are restricted to the resolved or  specified  local  IP
                    address (either IPv4 or IPv6 address). If host is an IPv6 ad‐
-                   dress, wrap it in square brackets, e.g.  ptcp:6640:[::1].  If
+                   dress,  wrap  it in square brackets, e.g. ptcp:6640:[::1]. If
                    host is not specified then it listens only on IPv4 addresses.
 
                    If port is not specified, it defaults to 6640.
 
-            When  multiple  clients  are  configured,  the target values must be
+            When multiple clients are configured,  the  target  values  must  be
             unique. Duplicate target values yield unspecified results.
 
    Client Failure Detection and Handling:
 
      max_backoff: optional integer, at least 1,000
-            Maximum number of milliseconds to wait between connection  attempts.
+            Maximum  number of milliseconds to wait between connection attempts.
             Default is implementation-specific.
 
      inactivity_probe: optional integer
-            Maximum  number  of  milliseconds  of idle time on connection to the
-            client before sending an inactivity probe message. If  Open  vSwitch
-            does  not  communicate  with  the client for the specified number of
+            Maximum number of milliseconds of idle time  on  connection  to  the
+            client  before  sending an inactivity probe message. If Open vSwitch
+            does not communicate with the client for  the  specified  number  of
             seconds, it will send a probe. If a response is not received for the
-            same additional amount of time, Open vSwitch assumes the  connection
-            has  been  broken  and attempts to reconnect. Default is implementa‐
+            same  additional amount of time, Open vSwitch assumes the connection
+            has been broken and attempts to reconnect.  Default  is  implementa‐
             tion-specific. A value of 0 disables inactivity probes.
 
    Status:
 
-     Key-value pair of is_connected is always updated. Other key-value pairs  in
+     Key-value  pair of is_connected is always updated. Other key-value pairs in
      the status columns may be updated depends on the target type.
 
-     When  target specifies a connection method that listens for inbound connec‐
-     tions (e.g. ptcp: or punix:), both n_connections and is_connected may  also
+     When target specifies a connection method that listens for inbound  connec‐
+     tions  (e.g. ptcp: or punix:), both n_connections and is_connected may also
      be updated while the remaining key-value pairs are omitted.
 
-     On  the  other hand, when target specifies an outbound connection, all key-
-     value pairs may be updated, except the above-mentioned two key-value  pairs
+     On the other hand, when target specifies an outbound connection,  all  key-
+     value  pairs may be updated, except the above-mentioned two key-value pairs
      associated with inbound connection targets. They are omitted.
 
      is_connected: boolean
             true if currently connected to this client, false otherwise.
 
      status : last_error: optional string
-            A  human-readable description of the last error on the connection to
-            the manager; i.e. strerror(errno). This key will exist  only  if  an
+            A human-readable description of the last error on the connection  to
+            the  manager;  i.e.  strerror(errno). This key will exist only if an
             error has occurred.
 
      status : state: optional string, one of ACTIVE, BACKOFF, CONNECTING, IDLE,
@@ -5337,19 +5346,19 @@ Connection TABLE
 
             IDLE   Connection is idle. Waiting for response to keep-alive.
 
-            These  values  may  change in the future. They are provided only for
+            These values may change in the future. They are  provided  only  for
             human consumption.
 
      status : sec_since_connect: optional string, containing an integer, at
      least 0
-            The amount of time since this client last successfully connected  to
-            the  database  (in seconds). Value is empty if client has never suc‐
+            The  amount of time since this client last successfully connected to
+            the database (in seconds). Value is empty if client has  never  suc‐
             cessfully been connected.
 
      status : sec_since_disconnect: optional string, containing an integer, at
      least 0
-            The amount of time since this  client  last  disconnected  from  the
-            database  (in  seconds).  Value is empty if client has never discon‐
+            The  amount  of  time  since  this client last disconnected from the
+            database (in seconds). Value is empty if client  has  never  discon‐
             nected.
 
      status : locks_held: optional string
@@ -5358,29 +5367,29 @@ Connection TABLE
 
      status : locks_waiting: optional string
             Space-separated list of the names of OVSDB locks that the connection
-            is currently waiting to acquire. Omitted if the  connection  is  not
+            is  currently  waiting  to acquire. Omitted if the connection is not
             waiting for any locks.
 
      status : locks_lost: optional string
             Space-separated list of the names of OVSDB locks that the connection
-            has  had  stolen  by  another OVSDB client. Omitted if no locks have
+            has had stolen by another OVSDB client. Omitted  if  no  locks  have
             been stolen from this connection.
 
      status : n_connections: optional string, containing an integer, at least 2
-            When target specifies a connection method that listens  for  inbound
-            connections  (e.g.  ptcp:  or pssl:) and more than one connection is
+            When  target  specifies a connection method that listens for inbound
+            connections (e.g. ptcp: or pssl:) and more than  one  connection  is
             actually active, the value is the number of active connections. Oth‐
             erwise, this key-value pair is omitted.
 
      status : bound_port: optional string, containing an integer
-            When target is ptcp: or pssl:, this is the TCP  port  on  which  the
-            OVSDB  server is listening. (This is particularly useful when target
-            specifies a port of 0, allowing the kernel to choose  any  available
+            When  target  is  ptcp:  or pssl:, this is the TCP port on which the
+            OVSDB server is listening. (This is particularly useful when  target
+            specifies  a  port of 0, allowing the kernel to choose any available
             port.)
 
    Common Columns:
 
-     The  overall  purpose of these columns is described under Common Columns at
+     The overall purpose of these columns is described under Common  Columns  at
      the beginning of this document.
 
      external_ids: map of string-string pairs
@@ -5388,7 +5397,7 @@ Connection TABLE
      other_config: map of string-string pairs
 
 DNS TABLE
-     Each row in this table stores the DNS records. The  Logical_Switch  table’s
+     Each  row  in this table stores the DNS records. The Logical_Switch table’s
      dns_records references these records.
 
    Summary:
@@ -5399,10 +5408,10 @@ DNS TABLE
 
    Details:
      records: map of string-string pairs
-            Key-value  pair  of  DNS  records with DNS query name as the key and
+            Key-value pair of DNS records with DNS query name  as  the  key  and
             value as a string of IP address(es) separated by comma or space. For
-            PTR  requests,  the  key-value  pair  can  be   Reverse   IPv4   ad�‐
-            dress.in-addr.arpa  and  the  value  DNS  domain  name. For IPv6 ad‐
+            PTR   requests,   the   key-value  pair  can  be  Reverse  IPv4  ad�‐
+            dress.in-addr.arpa and the value  DNS  domain  name.  For  IPv6  ad‐
             dresses, the key has to be Reverse IPv6 address.ip6.arpa.
 
             Example:  "vm1.ovn.org" = "10.0.0.4 aef0::4"
@@ -5410,23 +5419,23 @@ DNS TABLE
             Example:  "4.0.0.10.in-addr.arpa" = "vm1.ovn.org"
 
      options : ovn-owned: optional string
-            If set to true, then the OVN will be the main  responsible  for  DNS
+            If  set  to  true, then the OVN will be the main responsible for DNS
             Records within this row.
 
-            A  DNS  row  with this option set to true can be created for domains
-            that the user needs to configure locally and don’t care  about  IPv6
-            only  interested  in IPv4 or vice versa. This will let ovn send IPv4
-            DNS reply and reject/ignore IPv6 queries to save the waiting  for  a
+            A DNS row with this option set to true can be  created  for  domains
+            that  the  user needs to configure locally and don’t care about IPv6
+            only interested in IPv4 or vice versa. This will let ovn  send  IPv4
+            DNS  reply  and reject/ignore IPv6 queries to save the waiting for a
             timeout on those uninteresting queries.
 
      options : ttl: optional string
-            The  time-to-live  (in  seconds) set in the TTL field of DNS replies
+            The time-to-live (in seconds) set in the TTL field  of  DNS  replies
             generated by OVN for the records in this row.
 
-            The default is 3600 seconds. Set this to a smaller value in  dynamic
-            environments  (e.g. VM fail-over) so that clients do not cache stale
-            records for long. Valid values are 0 to 2147483647  (inclusive).  An
-            invalid  or  out-of-range  value  is rejected with a warning by ovn-
+            The  default is 3600 seconds. Set this to a smaller value in dynamic
+            environments (e.g. VM fail-over) so that clients do not cache  stale
+            records  for  long. Valid values are 0 to 2147483647 (inclusive). An
+            invalid or out-of-range value is rejected with  a  warning  by  ovn-
             northd and the default of 3600 seconds is used instead.
 
      external_ids: map of string-string pairs
@@ -5448,12 +5457,12 @@ SSL TABLE
 
    Details:
      private_key: string
-            Name of a PEM file containing the private key used as  the  switch’s
+            Name  of  a PEM file containing the private key used as the switch’s
             identity for SSL/TLS connections to the controller.
 
      certificate: string
-            Name  of a PEM file containing a certificate, signed by the certifi‐
-            cate authority (CA) used by the controller and manager, that  certi‐
+            Name of a PEM file containing a certificate, signed by the  certifi‐
+            cate  authority (CA) used by the controller and manager, that certi‐
             fies the switch’s private key, identifying a trustworthy switch.
 
      ca_cert: string
@@ -5462,51 +5471,51 @@ SSL TABLE
 
      bootstrap_ca_cert: boolean
             If set to true, then Open vSwitch will attempt to obtain the CA cer‐
-            tificate  from  the  controller  on its first SSL/TLS connection and
-            save it to the named PEM file. If it is successful, it will  immedi‐
-            ately  drop  the  connection  and  reconnect,  and  from then on all
+            tificate from the controller on its  first  SSL/TLS  connection  and
+            save  it to the named PEM file. If it is successful, it will immedi‐
+            ately drop the connection  and  reconnect,  and  from  then  on  all
             SSL/TLS connections must be authenticated by a certificate signed by
-            the CA certificate thus obtained. This option  exposes  the  SSL/TLS
-            connection  to  a  man-in-the-middle attack obtaining the initial CA
+            the  CA  certificate  thus obtained. This option exposes the SSL/TLS
+            connection to a man-in-the-middle attack obtaining  the  initial  CA
             certificate. It may still be useful for bootstrapping.
 
      ssl_protocols: string
-            Range or a comma- or space-delimited list of the  SSL/TLS  protocols
+            Range  or  a comma- or space-delimited list of the SSL/TLS protocols
             to enable for SSL/TLS connections.
 
-            Supported  protocols include TLSv1.2 and TLSv1.3. Ranges can be pro‐
-            vided in a  form  of  two  protocol  names  separated  with  a  dash
-            (TLSv1.2-TLSv1.3),  or  as  a  single protocol name with a plus sign
-            (TLSv1.2+). The value can be a list  of  protocols  or  exactly  one
-            range.  The range is a preferred way of specifying protocols and the
+            Supported protocols include TLSv1.2 and TLSv1.3. Ranges can be  pro‐
+            vided  in  a  form  of  two  protocol  names  separated  with a dash
+            (TLSv1.2-TLSv1.3), or as a single protocol name  with  a  plus  sign
+            (TLSv1.2+).  The  value  can  be  a list of protocols or exactly one
+            range. The range is a preferred way of specifying protocols and  the
             configuration always behaves as if the range between the minimum and
             the maximum specified version is provided, i.e., if the value is set
-            to TLSv1.X,TLSv1.(X+2), the TLSv1.(X+1) will also be enabled  as  if
-            it  was a range. Regardless of order, the highest protocol supported
+            to  TLSv1.X,TLSv1.(X+2),  the TLSv1.(X+1) will also be enabled as if
+            it was a range. Regardless of order, the highest protocol  supported
             by both sides will be chosen when making the connection.
 
             The default when this option is omitted is TLSv1.2+.
 
      ssl_ciphers: string
-            List of ciphers (in OpenSSL cipher string format)  to  be  supported
-            for  SSL/TLS  connections with TLSv1.2. The default when this option
+            List  of  ciphers  (in OpenSSL cipher string format) to be supported
+            for SSL/TLS connections with TLSv1.2. The default when  this  option
             is omitted is DEFAULT:@SECLEVEL=2.
 
      ssl_ciphersuites: string
-            List of ciphersuites (in OpenSSL ciphersuites string format)  to  be
-            supported  for  SSL/TLS  connections with TLSv1.3 and later. Default
+            List  of  ciphersuites (in OpenSSL ciphersuites string format) to be
+            supported for SSL/TLS connections with TLSv1.3  and  later.  Default
             value from OpenSSL will be used when this option is omitted.
 
    Common Columns:
 
-     The overall purpose of these columns is described under Common  Columns  at
+     The  overall  purpose of these columns is described under Common Columns at
      the beginning of this document.
 
      external_ids: map of string-string pairs
 
 Gateway_Chassis TABLE
-     Association  of  a  chassis to a logical router port. The traffic going out
-     through an specific router port will be redirected to a chassis, or  a  set
+     Association of a chassis to a logical router port. The  traffic  going  out
+     through  an  specific router port will be redirected to a chassis, or a set
      of them in high availability configurations.
 
    Summary:
@@ -5521,7 +5530,7 @@ Gateway_Chassis TABLE
      name: string (must be unique within table)
             Name of the Gateway_Chassis.
 
-            A    suggested,    but    not    required   naming   convention   is
+            A   suggested,   but   not    required    naming    convention    is
             ${port_name}_${chassis_name}.
 
      chassis_name: string
@@ -5530,7 +5539,7 @@ Gateway_Chassis TABLE
             of the Chassis table in the OVN_Southbound database.
 
      priority: integer, in range 0 to 32,767
-            This is the priority of a chassis among all Gateway_Chassis  belong‐
+            This  is the priority of a chassis among all Gateway_Chassis belong‐
             ing to the same logical router port.
 
      options: map of string-string pairs
@@ -5542,12 +5551,12 @@ Gateway_Chassis TABLE
             See External IDs at the beginning of this document.
 
 HA_Chassis_Group TABLE
-     Table  representing  a group of chassis which can provide high availability
+     Table representing a group of chassis which can provide  high  availability
      services. Each chassis in the group is represented by the table HA_Chassis.
-     The HA chassis with highest priority will be the  active  chassis  of  this
-     group.  If the active chassis failover is detected, the HA chassis with the
-     next higher priority takes over the responsibility of providing the HA.  If
-     a  distributed gateway router port references a row in this table, then the
+     The  HA  chassis  with  highest priority will be the active chassis of this
+     group. If the active chassis failover is detected, the HA chassis with  the
+     next  higher priority takes over the responsibility of providing the HA. If
+     a distributed gateway router port references a row in this table, then  the
      active HA chassis in this group provides the gateway functionality.
 
    Summary:
@@ -5578,11 +5587,11 @@ HA_Chassis TABLE
    Details:
      chassis_name: string
             Name of the chassis which is part of the HA chassis group. The value
-            must match the name column of the Chassis table  in  the  OVN_South�‐
+            must  match  the  name column of the Chassis table in the OVN_South�‐
             bound database.
 
      priority: integer, in range 0 to 32,767
-            Priority  of  the chassis. Chassis with highest priority will be the
+            Priority of the chassis. Chassis with highest priority will  be  the
             active chassis.
 
    Common Columns:
@@ -5592,10 +5601,10 @@ HA_Chassis TABLE
 
 BFD TABLE
      Contains BFD parameter for ovn-controller BFD configuration. OVN BFD imple‐
-     mentation is used to provide detection of failures in the path between  ad‐
-     jacent  forwarding  engines, including the OVN interfaces. OVN BFD provides
-     link status info to OVN northd in order to update logical  flows  according
-     to  the  status  of BFD endpoints. In the current implementation OVN BFD is
+     mentation  is used to provide detection of failures in the path between ad‐
+     jacent forwarding engines, including the OVN interfaces. OVN  BFD  provides
+     link  status  info to OVN northd in order to update logical flows according
+     to the status of BFD endpoints. In the current implementation  OVN  BFD  is
      used to check next-hop status for ECMP routes. Please note BFD table refers
      to OVN BFD implementation and not to OVS legacy one.
 
@@ -5609,7 +5618,7 @@ BFD TABLE
        options                     map of string-string pairs
        external_ids                map of string-string pairs
      Status Reporting:
-       status                      optional string,  one  of  admin_down,  down,
+       status                      optional  string,  one  of  admin_down, down,
                                    init, or up
 
    Details:
@@ -5625,20 +5634,20 @@ BFD TABLE
 
      min_tx: optional integer, at least 1
             This is the minimum interval, in milliseconds, that the local system
-            would  like  to  use when transmitting BFD Control packets, less any
-            jitter applied. The value zero is reserved. Default  value  is  1000
+            would like to use when transmitting BFD Control  packets,  less  any
+            jitter  applied.  The  value zero is reserved. Default value is 1000
             ms.
 
      min_rx: optional integer
-            This  is the minimum interval, in milliseconds, between received BFD
-            Control packets that this system is capable of supporting, less  any
-            jitter  applied  by the sender. If this value is zero, the transmit‐
+            This is the minimum interval, in milliseconds, between received  BFD
+            Control  packets that this system is capable of supporting, less any
+            jitter applied by the sender. If this value is zero,  the  transmit‐
             ting system does not want the remote system to send any periodic BFD
             Control packets.
 
      detect_mult: optional integer, at least 1
-            Detection time multiplier. The negotiated transmit interval,  multi‐
-            plied  by  this value, provides the Detection Time for the receiving
+            Detection  time multiplier. The negotiated transmit interval, multi‐
+            plied by this value, provides the Detection Time for  the  receiving
             system in Asynchronous mode. Default value is 5.
 
      options: map of string-string pairs
@@ -5675,7 +5684,7 @@ Static_MAC_Binding TABLE
    Details:
    Configuration:
 
-     ovn-northd reads configuration from these columns and propagates the  value
+     ovn-northd  reads configuration from these columns and propagates the value
      to SBDB.
 
      logical_port: string
@@ -5691,18 +5700,18 @@ Static_MAC_Binding TABLE
             Override dynamically learnt MACs.
 
 Chassis_Template_Var TABLE
-     One  record per chassis, each containing a map, variables, between template
-     variable names and their value for that specific chassis. A template  vari‐
-     able  has  a name and potentially different values on different hypervisors
-     in the OVN cluster.  For  example,  two  rows,  R1  =  (.chassis=C1,  vari�‐
-     ables={(N:  V1)}  and  R2  =  (.chassis=C2,  variables={(N:  V2)} will make
+     One record per chassis, each containing a map, variables, between  template
+     variable  names and their value for that specific chassis. A template vari‐
+     able has a name and potentially different values on  different  hypervisors
+     in  the  OVN  cluster.  For  example,  two  rows,  R1 = (.chassis=C1, vari�‐
+     ables={(N: V1)} and  R2  =  (.chassis=C2,  variables={(N:  V2)}  will  make
      ovn-controller running on chassis C1 and C2 interpret the token N either as
-     V1 (on C1) or as V2 (on C2). Users can refer  to  template  variables  from
-     within   other   logical   components,  e.g.,  within  ACL,  QoS  or  Logi‐
-     cal_Router_Policy matches or from Load_Balancer  VIP  and  backend  defini‐
+     V1  (on  C1)  or  as V2 (on C2). Users can refer to template variables from
+     within  other  logical  components,  e.g.,  within  ACL,   QoS   or   Logi‐
+     cal_Router_Policy  matches  or  from  Load_Balancer VIP and backend defini‐
      tions.
 
-     If  a  template variable is referenced on a chassis for which that variable
+     If a template variable is referenced on a chassis for which  that  variable
      is not defined then ovn-controller running on that chassis will just inter‐
      pret it as a raw string literal.
 
@@ -5726,7 +5735,7 @@ Chassis_Template_Var TABLE
 
 Sampling_App TABLE
    Summary:
-     type                          string, one  of  acl-est,  acl-new,  or  drop
+     type                          string,  one  of  acl-est,  acl-new,  or drop
                                    (must be unique within table)
      id                            integer, in range 1 to 255
      Common Columns:
@@ -5739,8 +5748,8 @@ Sampling_App TABLE
             supported options are: "drop", "acl-new", "acl-est".
 
      id: integer, in range 1 to 255
-            The  identifier to be encoded in the samples generated for this type
-            of application. This identifier is used as part of the sample’s  ob‐
+            The identifier to be encoded in the samples generated for this  type
+            of  application. This identifier is used as part of the sample’s ob‐
             servation domain ID.
 
    Common Columns:
@@ -5751,25 +5760,25 @@ Sampling_App TABLE
 Network_Function_Group TABLE
      Each row contains a list of Network_Function. Traffic redirection/mirroring
      is achieved by referencing a Network_Function_Group from an ACL. For inline
-     mode,  health monitoring of each Network_Function is performed based on pa‐
+     mode, health monitoring of each Network_Function is performed based on  pa‐
      rameters defined in Network_Function_Health_Check. Health monitoring is not
-     applicable for vtap mode; a vtap network function is always considered  ac‐
-     tive  as  long as its port is bound. Traffic matching the ACL is redirected
-     (inline) or mirrored (vtap) to one of the active Network_Functions. If  all
+     applicable  for vtap mode; a vtap network function is always considered ac‐
+     tive as long as its port is bound. Traffic matching the ACL  is  redirected
+     (inline)  or mirrored (vtap) to one of the active Network_Functions. If all
      are detected as down, the fallback method is applied.
 
-     Known  limitation  (inline  mode): in topologies where a post-NF flood copy
-     may reach the same logical inport from a different node than  the  packet’s
-     original  ingress  node, the lookup runs on a different node than where the
-     inport was learned, so loopback copies are  not  identified.  For  example:
+     Known limitation (inline mode): in topologies where a  post-NF  flood  copy
+     may  reach  the same logical inport from a different node than the packet’s
+     original ingress node, the lookup runs on a different node than  where  the
+     inport  was  learned,  so  loopback copies are not identified. For example:
      OVN-IC L2 stretch with the NF and IC gateway on different chassis. With un�‐
-     known-addressed  ports,  the  post-NF  packet can be flooded across AZs and
+     known-addressed ports, the post-NF packet can be  flooded  across  AZs  and
      come back to the source AZ via another node, so the lookup does not hit the
      original learn entry.
 
    Summary:
      name                          string (must be unique within table)
-     id                            integer, in range 1 to 255  (must  be  unique
+     id                            integer,  in  range  1 to 255 (must be unique
                                    within table)
      fallback                      optional   string,   either   fail-close   or
                                    fail-open
@@ -5784,14 +5793,14 @@ Network_Function_Group TABLE
             Name of the Network_Function_Group. Name should be unique.
 
      id: integer, in range 1 to 255 (must be unique within table)
-            A unique integer between 1 and 255 must be  assigned  to  each  Net�‐
+            A  unique  integer  between  1 and 255 must be assigned to each Net�‐
             work_Function_Group.
 
      fallback: optional string, either fail-close or fail-open
             Fallback setting when no active network functions are available.
 
             Supports following fallback mechanisms. If not specified: for inline
-            mode,  fail-close  is  applied  when no active Network Functions are
+            mode, fail-close is applied when no  active  Network  Functions  are
             available; for vtap mode, fallback is always fail-open.
 
             fail-open
@@ -5806,9 +5815,9 @@ Network_Function_Group TABLE
             A list of network functions which belong to this group.
 
      network_function_active: optional Network_Function
-            Current active Network_Function. This column is populated by  northd
-            based  on  health  monitoring status for inline mode. For vtap mode,
-            health monitoring is not applicable; northd sets the active  network
+            Current  active Network_Function. This column is populated by northd
+            based on health monitoring status for inline mode.  For  vtap  mode,
+            health  monitoring is not applicable; northd sets the active network
             function based on port binding status.
 
      mode: string, either inline or vtap
@@ -5817,10 +5826,10 @@ Network_Function_Group TABLE
             Supports following modes.
 
             inline
-                   In  this mode, traffic redirection happens inline through ac‐
+                   In this mode, traffic redirection happens inline through  ac‐
                    tive Network Function ports.
 
-            vtap   In this mode, traffic is mirrored to active Network  Function
+            vtap   In  this mode, traffic is mirrored to active Network Function
                    port.
 
    Common Columns:
@@ -5829,22 +5838,22 @@ Network_Function_Group TABLE
             See External IDs at the beginning of this document.
 
 Network_Function TABLE
-     Each  row  represents  one  network function entity. This contains a single
-     logical switch port when deployed in vtap mode and pair of  logical  switch
-     ports  when  deployed  in inline mode. In inline mode, traffic that matches
-     the ACL is redirected to inport for from-lport ACLs and to outport for  to-
-     lport  ACLs.  Once  the traffic is received on the other port, it continues
-     through the standard OVN pipeline. Response  traffic  follows  the  reverse
+     Each row represents one network function entity.  This  contains  a  single
+     logical  switch  port when deployed in vtap mode and pair of logical switch
+     ports when deployed in inline mode. In inline mode,  traffic  that  matches
+     the  ACL is redirected to inport for from-lport ACLs and to outport for to-
+     lport ACLs. Once the traffic is received on the other  port,  it  continues
+     through  the  standard  OVN  pipeline. Response traffic follows the reverse
      path: it is redirected to the outport for from-lport ACLs and to the inport
-     for  to-lport  ACLs.  Once the traffic is received on the other port, it is
-     processed by the regular OVN pipeline. NOTE: 1. The Network  Function  MUST
-     NOT  modify  the  packet  headers. 2. The Network Function is not supported
-     when used in conjunction with Load Balancer. In  vtap  mode,  traffic  that
+     for to-lport ACLs. Once the traffic is received on the other  port,  it  is
+     processed  by  the regular OVN pipeline. NOTE: 1. The Network Function MUST
+     NOT modify the packet headers. 2. The Network  Function  is  not  supported
+     when  used  in  conjunction  with Load Balancer. In vtap mode, traffic that
      matches the ACL is mirrored to inport in all cases.
 
    Summary:
      name                          string (must be unique within table)
-     id                            integer,  in  range  1 to 255 (must be unique
+     id                            integer, in range 1 to 255  (must  be  unique
                                    within table)
      inport                        Logical_Switch_Port
      outport                       optional Logical_Switch_Port
@@ -5857,25 +5866,25 @@ Network_Function TABLE
             Name of the Network_Function. Name should be unique.
 
      id: integer, in range 1 to 255 (must be unique within table)
-            A unique integer between 1 and 255 must be  assigned  to  each  Net�‐
+            A  unique  integer  between  1 and 255 must be assigned to each Net�‐
             work_Function.
 
      inport: Logical_Switch_Port
             Logical_Switch_Port where request traffic for from-lport ACL and re‐
-            sponse  traffic for to-lport ACL is redirected when network function
-            is deployed in inline mode. In vtap mode, traffic matching both  to-
+            sponse traffic for to-lport ACL is redirected when network  function
+            is  deployed in inline mode. In vtap mode, traffic matching both to-
             lport and from-lport ACLs is mirrored to the inport.
 
      outport: optional Logical_Switch_Port
-            Logical_Switch_Port  where  request traffic for to-lport ACL and re‐
-            sponse traffic for from-lport ACL is redirected when  network  func‐
+            Logical_Switch_Port where request traffic for to-lport ACL  and  re‐
+            sponse  traffic  for from-lport ACL is redirected when network func‐
             tion is deployed in inline mode. This is not applicable when network
             function is deployed in vtap mode.
 
      health_check: optional Network_Function_Health_Check
             Network_Function_Health_Check associated with this network function.
-            Health  check is applicable only for inline mode. It is not applica‐
-            ble when the network function is deployed in vtap mode; this  column
+            Health check is applicable only for inline mode. It is not  applica‐
+            ble  when the network function is deployed in vtap mode; this column
             should be left unset for vtap network functions.
 
    Common Columns:
@@ -5910,11 +5919,11 @@ Network_Function_Health_Check TABLE
             3s.
 
      options : success_count: optional string, containing an integer
-            The  number of successful checks after which the Network_Function is
+            The number of successful checks after which the Network_Function  is
             considered online. Default: 1.
 
      options : failure_count: optional string, containing an integer
-            The number of failure checks after  which  the  Network_Function  is
+            The  number  of  failure  checks after which the Network_Function is
             considered offline. Default: 1.
 
    Common Columns:

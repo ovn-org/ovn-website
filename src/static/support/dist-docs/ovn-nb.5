@@ -3705,7 +3705,7 @@ optional string
 string
 .TQ 3.00in
 \fBaction\fR
-string, one of \fBallow\fR, \fBdrop\fR, \fBjump\fR, or \fBreroute\fR
+string, one of \fBallow\fR, \fBdrop\fR, \fBjump\fR, \fBredirect\fR, or \fBreroute\fR
 .TQ 3.00in
 \fBjump_chain\fR
 optional string
@@ -3740,7 +3740,7 @@ The routing policy rule\(cqs chain name\[char46] Only rules with empty chain nam
 The packets that the routing policy should match, in the same expression language used for the \fBmatch\fR column in the OVN Southbound database\(cqs \fBLogical_Flow\fR table\[char46]
 .IP
 By default all traffic is allowed\[char46] When writing a more restrictive policy, it is important to remember to allow flows such as ARP and IPv6 neighbor discovery packets\[char46]
-.IP "\fBaction\fR: string, one of \fBallow\fR, \fBdrop\fR, \fBjump\fR, or \fBreroute\fR"
+.IP "\fBaction\fR: string, one of \fBallow\fR, \fBdrop\fR, \fBjump\fR, \fBredirect\fR, or \fBreroute\fR"
 The action to take when the routing policy matches:
 .RS
 .IP \(bu
@@ -3751,6 +3751,8 @@ The action to take when the routing policy matches:
 \fBreroute\fR: Reroute packet to \fBnexthops\fR
 .IP \(bu
 \fBjump\fR: Start examining rules that have the same \fBchain\fR value as specified in \fBjump_chain\fR\[char46]
+.IP \(bu
+\fBredirect\fR: Redirect the packet out the \fBLogical_Router_Port\fR specified in the \fBoutput_port\fR column\[char46] This type of policy does not alter the nexthop IP address\[char46]
 .RE
 .IP "\fBjump_chain\fR: optional string"
 The routing policy rule\(cqs chain name selected to be examined next\[char46]
@@ -3763,7 +3765,7 @@ Next-hop ECMP IP addresses for this route\[char46] Each IP in the list should be
 .IP
 One IP from the list is selected as next hop\[char46]
 .IP "\fBoutput_port\fR: optional weak reference to \fBLogical_Router_Port\fR"
-The \fBLogical_Router_Port\fR via which the packet needs to be sent out\[char46] This is optional and when not specified, OVN will automatically figure this out based on the \fBnexthops\fR column\[char46] When this is specified and there are multiple IP addresses on the router port and none of them are in the same subnet of \fBnexthops\fR, OVN chooses the first IP address as the one via which the \fBnexthops\fR are reachable\[char46] NOTE: for now OVN does not support configuring the output port on ECMP reroute policies (with more than one value in the \fBnexthops\fR column)\[char46]
+The \fBLogical_Router_Port\fR via which the packet needs to be sent out\[char46] For policies whose action is \fBreroute\fR, this is optional and when not specified, OVN will automatically figure this out based on the \fBnexthops\fR column\[char46] When this is specified and there are multiple IP addresses on the router port and none of them are in the same subnet of \fBnexthops\fR, OVN chooses the first IP address as the one via which the \fBnexthops\fR are reachable\[char46] For policies whose action is \fBredirect\fR, this value is required\[char46] OVN will send the packet out the configured \fBoutput_port\fR without altering the nexthop IP address that was determined during the IP routing stage\[char46] NOTE: for now OVN does not support configuring the output port on ECMP \fBreroute\fR policies (with more than one value in the \fBnexthops\fR column)\[char46]
 .IP "\fBbfd_sessions\fR: set of weak reference to \fBBFD\fRs"
 Reference to \fBBFD\fR row if the route policy has associated some BFD sessions\[char46]
 .IP "\fBoptions : pkt_mark\fR: optional string"
